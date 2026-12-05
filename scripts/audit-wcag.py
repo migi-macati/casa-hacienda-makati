@@ -45,7 +45,7 @@ def summarize(scans):
             'by_rule': dict(sorted(Counter(v['id'] for v in violations).items())),
             'failing': serious}
 
-def fetch_index():
+def fetch_index(local):
     req = urllib.request.Request(ORIGIN + '/search-index.json',
                                  headers={'User-Agent': 'CasaHaciendaA11yReadOnlyQA/1.0'})
     with urllib.request.urlopen(req, timeout=35) as response:
@@ -54,7 +54,8 @@ def fetch_index():
         data = response.read(2 * 1024 * 1024 + 1)
     if len(data) > 2 * 1024 * 1024:
         raise AssertionError('Search index exceeds size cap')
-    return archive_index(json.loads(data))
+    rows = json.loads(data)
+    return rows if local else archive_index(rows)
 
 def audit(routes):
     from playwright.sync_api import sync_playwright
@@ -139,7 +140,7 @@ def main():
         thread.start()
         ORIGIN = f'http://127.0.0.1:{server.server_port}'
     try:
-        routes = validate_routes(fetch_index())
+        routes = validate_routes(fetch_index(args.local))
         scans = audit(routes)
     finally:
         if server:

@@ -7,6 +7,7 @@ import argparse
 import csv
 import hashlib
 import re
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import urlopen
@@ -20,6 +21,13 @@ MATRIX = ROOT / "ops/local-migration-matrix.csv"
 
 def normalize(text):
     return re.sub(r"\s+", " ", text).strip()
+
+
+def typography(text):
+    folded = unicodedata.normalize("NFKC", text).translate(str.maketrans({
+        "’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-",
+    }))
+    return normalize(folded)
 
 
 def source(row):
@@ -56,6 +64,10 @@ def main():
             row["original_html_sha256"] = source_sha
             row["original_paragraphs"] = len(blocks)
             row["paragraphs_found_in_mobile_text"] = sum(block in body for block in blocks)
+            folded = typography(body)
+            missing = [str(i) for i, block in enumerate(blocks, start=1) if typography(block) not in folded]
+            row["typography_normalized_matches"] = len(blocks) - len(missing)
+            row["unmatched_source_paragraph_numbers"] = " ".join(missing)
             row["mobile_article_text_sha256"] = hashlib.sha256(body.encode()).hexdigest()
             print(row["public_path"], row["paragraphs_found_in_mobile_text"], "/", len(blocks), flush=True)
         browser.close()
