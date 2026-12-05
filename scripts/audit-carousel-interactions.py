@@ -11,7 +11,7 @@ import urllib.parse
 from pathlib import Path
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-DEPLOYED = "https://casa-hacienda-makati.vercel.app"
+DEPLOYED = "https://migi-macati.github.io/casa-hacienda-makati"
 SELECTOR = ".wp-block-newspack-blocks-carousel"
 VIEWPORTS = ((1280, 800), (375, 812))
 MOTIONS = ("reduce", "no-preference")

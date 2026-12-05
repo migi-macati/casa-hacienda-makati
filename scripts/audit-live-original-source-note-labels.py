@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-ORIGIN = 'https://casa-hacienda-makati.vercel.app'
+ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
 TARGETS = [
     ('/2023/08/12/cultural-significance-no-1/', 4),
     ('/2023/10/21/history-of-barrio-olimpia-makati-rizal/', 4),

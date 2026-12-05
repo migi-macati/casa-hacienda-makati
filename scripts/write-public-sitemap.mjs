@@ -9,7 +9,7 @@ if (!Array.isArray(expected) || expected.length !== 15 ||
     expected.filter(d => d.type === 'page').length !== 2) {
   throw new Error('Published route inventory changed; review before sitemap release');
 }
-const base = 'https://casa-hacienda-makati.vercel.app';
+const base = 'https://migi-macati.github.io/casa-hacienda-makati';
 // The homepage is an independently published route, outside the 13+2 source inventory.
 const publicRoot = resolve(root, 'public');
 const assertBuiltRoute = (file) => {

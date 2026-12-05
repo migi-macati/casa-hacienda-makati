@@ -4,6 +4,7 @@
 Verifies live browser semantics, source URL identity and privacy. This does not
 verify original archival documents, reproduction rights or manual screen readers.
 """
+from pages_routes import archive_link
 import argparse
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 IDS = ["nhcp-1937", "nhcp-1991", "bl-1775", "ua-1999"]
 SCHOLARLY_SOURCE = "https://www.digitaliapublishing.com/a/647/la-expulsion-de-los-jesuitas-de-filipinas"
 SOURCE_URLS = [
@@ -83,7 +84,7 @@ def inspect(page, width, js_enabled, reduced_motion):
     assert "Santiago Lorenzo García" in body
     assert "the monograph’s full text and original estate records were not examined" in body
     links = section.locator("a")
-    hrefs = [x.get_attribute("href") for x in links.all()]
+    hrefs = [archive_link(x.get_attribute("href")) for x in links.all()]
     check_links(hrefs, ids)
     assert all(x.is_visible() for x in links.all()), "Hidden institutional link"
     assert section.locator("img,video,audio,iframe,canvas,script,object,embed").count() == 0

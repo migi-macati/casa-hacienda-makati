@@ -31,3 +31,7 @@ jobs:
       - run: python scripts/audit-print-browser.py
       - run: python scripts/audit-footnote-links-browser.py
       - run: python scripts/audit-original-source-note-labels.py
+      - name: Prepare candidate at the production project path
+        run: node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/
+      - name: Measure mobile and desktop reading journeys
+        run: python scripts/audit-local-journey.py

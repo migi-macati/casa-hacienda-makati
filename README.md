@@ -2,7 +2,7 @@
 
 This repository contains the **published** historical writings of Casa Hacienda Makati, migrated from its WordPress XML export of October 10, 2026.
 
-The original WordPress site remains online at https://casahaciendamakati.wordpress.com/ and is the archival comparison source. The new deployment is https://casa-hacienda-makati.vercel.app/.
+The original WordPress site remains online at https://casahaciendamakati.wordpress.com/ and is the archival comparison source. The new deployment is https://migi-macati.github.io/casa-hacienda-makati/.
 
 ## Migration status
 
@@ -12,4 +12,4 @@ The original WordPress site remains online at https://casahaciendamakati.wordpre
 - Unpublished draft content, private account details, and comments are not included.
 - `noindex` and `robots.txt` prevent premature search-engine indexing during migration review.
 
-The site is static HTML/CSS and can be deployed on Vercel with the `public` output directory. No secrets or paid WordPress plan are required.
+GitHub Pages publishes the main branch through .github/workflows/github-pages.yml. Run npm ci, npm run build, then node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/ from a clean checkout. Serve the resulting public directory at /casa-hacienda-makati/ for local acceptance. Match the successful Pages deployment to the merged SHA before checking the live site.

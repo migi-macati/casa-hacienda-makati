@@ -6,6 +6,7 @@ Screenshots are representative public pages. No forms, logins or write requests.
 Not pixel-exact parity, manual accessibility or field Core Web Vitals.
 """
 import argparse
+from pages_routes import archive_index
 import json
 import math
 import re
@@ -14,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 ORIGINAL = 'https://casahaciendamakati.wordpress.com'
-DEPLOYED = 'https://casa-hacienda-makati.vercel.app'
+DEPLOYED = 'https://migi-macati.github.io/casa-hacienda-makati'
 VIEWPORTS = [(1280, 800), (375, 812)]
 CAPTURE = {'/', '/about/', '/2023/08/12/cultural-significance-no-1/',
            '/2024/10/28/cultural-significance-no-12/'}
@@ -231,7 +232,7 @@ def fetch_index():
             raise AssertionError('Published search index did not resolve on production origin')
         raw=r.read(2*1024*1024+1)
     if len(raw)>2*1024*1024: raise AssertionError('Oversized search index')
-    return json.loads(raw)
+    return archive_index(json.loads(raw))
 
 def capture(routes, out):
     from playwright.sync_api import sync_playwright

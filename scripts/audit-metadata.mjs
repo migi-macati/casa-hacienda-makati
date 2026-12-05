@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve('public');
-const origin = 'https://casa-hacienda-makati.vercel.app';
+const origin = 'https://migi-macati.github.io/casa-hacienda-makati';
 const titles = new Set();
 const canonicals = new Set();
 const problems = [];
@@ -22,7 +22,7 @@ async function scan(dir) {
     else if (titles.has(title[0][1])) problems.push(relative + ': duplicate title');
     else titles.add(title[0][1]);
     const canonical = [...html.matchAll(/<link\s+rel="canonical"\s+href="([^"]+)"[^>]*>/gi)];
-    const expected = new URL('/' + relative.replace(/index\.html$/, ''), origin).href;
+    const expected = origin + '/' + relative.replace(/index\.html$/, '');
     if (canonical.length !== 1 || canonical[0][1] !== expected) problems.push(relative + ': invalid canonical (expected ' + expected + ')');
     else if (canonicals.has(expected)) problems.push(relative + ': duplicate canonical');
     else canonicals.add(expected);
