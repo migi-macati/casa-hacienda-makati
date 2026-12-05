@@ -10,13 +10,14 @@ import concurrent.futures
 from html.parser import HTMLParser
 import html
 import ipaddress
+from pages_routes import archive_index
 import json
 from pathlib import Path
 import re
 import time
 from urllib import error, parse, request
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 USER_AGENT = "CasaHaciendaPublicLinkAudit/1.0"
 MAX_BYTES = 3 * 1024 * 1024
 
@@ -121,7 +122,7 @@ def audit():
     index = fetch(ORIGIN + "/search-index.json")
     if index["status"] != 200:
         raise RuntimeError("Published index unavailable")
-    docs = json.loads(index["body"])
+    docs = archive_index(json.loads(index["body"]))
     if (len(docs) != 15 or len({d["url"] for d in docs}) != 15 or
         sum(d["type"] == "article" for d in docs) != 13 or
         sum(d["type"] == "page" for d in docs) != 2):

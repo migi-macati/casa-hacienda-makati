@@ -107,7 +107,7 @@ async function buildEntries(lock) {
     const html = await fs.readFile(path.join(root, d.file), 'utf8');
     const route = routeFor(d.file);
     const { title, body } = assertPage(html, route);
-    const expectedCanonical = 'https://casa-hacienda-makati.vercel.app' + route;
+    const expectedCanonical = 'https://migi-macati.github.io/casa-hacienda-makati' + route;
     if (!html.includes(`<link rel="canonical" href="${expectedCanonical}">`))
       throw Error(`Canonical missing or unexpected: ${route}`);
     const text = plain(body), heading = plain(title);

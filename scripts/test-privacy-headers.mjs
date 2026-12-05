@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
-// Deployment-configuration regression gate, not a live HTTP audit.
+// Required launch policy. The independent HTTP audit checks its delivery.
 // Unlike HTML meta robots, the global response header covers PDFs and images.
 function assertPrivateDeployment(config, robots) {
-  assert.equal(config.version, 2, 'Expected Vercel v2 configuration');
-  assert.ok(Array.isArray(config.headers), 'Missing Vercel response headers');
+  assert.equal(config.site, 'https://migi-macati.github.io/casa-hacienda-makati/');
+  assert.ok(Array.isArray(config.headers), 'Missing required response headers');
   const global = config.headers.filter(rule => rule.source === '/(.*)');
   assert.equal(global.length, 1, 'Exactly one global response-header rule required');
   assert.ok(Array.isArray(global[0].headers), 'Missing global response headers');
@@ -27,7 +27,7 @@ function assertPrivateDeployment(config, robots) {
     'Preserve original full-site robots.txt disallow policy');
 }
 
-const config = JSON.parse(await fs.readFile('vercel.json', 'utf8'));
+const config = JSON.parse(await fs.readFile('ops/pages-preview-policy.json', 'utf8'));
 const robots = await fs.readFile('public/robots.txt', 'utf8');
 assertPrivateDeployment(config, robots);
 const mutate = fn => { const clone = structuredClone(config); fn(clone); return clone; };
@@ -45,4 +45,4 @@ for (const [index, broken] of rejects.entries()) {
     'Unsafe deployment header mutation ' + (index + 1) + ' passed');
 }
 assert.throws(() => assertPrivateDeployment(config, 'User-agent: *\nAllow: /\n'));
-console.log('Deployment privacy header PASS: global PDF/media noindex, existing security headers, robots disallow, 8 fail-closed mutations.');
+console.log('Preview policy fixtures PASS: 8 fail-closed mutations. Live header delivery requires independent verification.');

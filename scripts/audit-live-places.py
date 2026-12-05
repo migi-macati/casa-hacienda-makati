@@ -4,12 +4,13 @@
 DOM/interaction checks do not prove parcel identity, historical photograph
 provenance, reproduction rights, or manual screen-reader accessibility.
 """
+from pages_routes import archive_link
 import argparse
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 PLACE_IDS = ["olympia-claim", "poblacion-account"]
 LINKS = [
     "/2023/08/12/cultural-significance-no-3/",
@@ -89,7 +90,7 @@ def inspect(page, width, js_enabled, reduced_motion):
     ):
         assert boundary in body, "Historical qualification missing: " + boundary
     links = section.locator("a")
-    hrefs = [x.get_attribute("href") for x in links.all()]
+    hrefs = [archive_link(x.get_attribute("href")) for x in links.all()]
     check_links(hrefs)
     assert all(x.is_visible() for x in links.all()), "Hidden location source link"
     assert section.locator("img,video,audio,iframe,canvas,script,object,embed").count() == 0

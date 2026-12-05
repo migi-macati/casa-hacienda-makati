@@ -3,7 +3,7 @@ import path from 'node:path';
 
 // Build-time metadata for the migration preview. Keep noindex until owner approval.
 const root = path.resolve('public');
-const origin = 'https://casa-hacienda-makati.vercel.app';
+const origin = 'https://migi-macati.github.io/casa-hacienda-makati';
 const brand = 'Casa Hacienda de San Pedro Macati';
 const pages = [];
 async function visit(dir) {
@@ -35,7 +35,7 @@ for (const file of pages) {
   if (!match || titles.has(match[1])) throw new Error('Missing or duplicate page title: ' + rel);
   titles.add(match[1]);
   const pathname = '/' + rel.replace(/index\.html$/, '');
-  const canonical = new URL(pathname, origin).href;
+  const canonical = origin + pathname;
   const tag = '<link rel="canonical" href="' + canonical + '">';
   if (/<link\s+rel="canonical"/i.test(html))
     html = html.replace(/<link\s+rel="canonical"[^>]*>/i, tag);

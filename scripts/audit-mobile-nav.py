@@ -2,6 +2,7 @@
 """Generated-site and independent production Chromium acceptance for no-JS navigation."""
 import functools
 import http.server
+from pages_routes import archive_index, archive_link
 import json
 import re
 import sys
@@ -22,7 +23,7 @@ class SameOrigin(urllib.request.HTTPRedirectHandler):
 
 OPENER = urllib.request.build_opener(SameOrigin)
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 MISSING = "/__chm_qa_unpublished_route_20261028__/"
 EXPECTED_LINKS = [
     "/", "/about/", "/cultural-significance/", "/#archive",
@@ -55,11 +56,12 @@ def read_production_index():
         assert urllib.parse.urlsplit(response.url).netloc == urllib.parse.urlsplit(ORIGIN).netloc
         raw = response.read(2 * 1024 * 1024 + 1)
     assert len(raw) <= 2 * 1024 * 1024
-    return json.loads(raw)
+    return archive_index(json.loads(raw))
 
 
-def hrefs(locator):
-    return [link.get_attribute("href") for link in locator.all()]
+def hrefs(locator, route):
+    links = [link.get_attribute("href") for link in locator.all()]
+    return [archive_link(link) for link in links] if route.startswith(ORIGIN + "/") else links
 
 
 def check_navigation(page, route, width, expected_status, require_skip=True):
@@ -93,8 +95,8 @@ def check_navigation(page, route, width, expected_status, require_skip=True):
     desktop = page.locator("nav.desktop-nav")
     mobile = page.locator("details.mobile-nav")
     assert desktop.count() == mobile.count() == 1, route
-    assert hrefs(desktop.locator("a")) == EXPECTED_LINKS, ("desktop links", route)
-    assert hrefs(mobile.locator("nav a")) == EXPECTED_LINKS, ("mobile links", route)
+    assert hrefs(desktop.locator("a"), route) == EXPECTED_LINKS, ("desktop links", route)
+    assert hrefs(mobile.locator("nav a"), route) == EXPECTED_LINKS, ("mobile links", route)
     assert desktop.get_attribute("aria-label") == "Primary", route
     assert mobile.locator("nav").get_attribute("aria-label") == "Mobile", route
     summary = mobile.locator("summary")
