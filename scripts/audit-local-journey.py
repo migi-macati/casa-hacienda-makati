@@ -47,6 +47,34 @@ def measure(browser, origin, width):
         context.close()
 
 
+
+def check_photo_journey(browser, origin):
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    try:
+        page.goto(origin + "/", wait_until="networkidle")
+        assert page.get_by_role("heading", level=1).inner_text() == "The house that tells Makati’s story."
+        address = page.get_by_role("link", name="Locate the house on Sultana Street")
+        assert "9126+Sultana+Street+Olympia+Makati" in address.get_attribute("href")
+        comparison = page.get_by_role("link", name="Compare the 1910 and 1926 photographs")
+        for link in (address, comparison):
+            assert link.bounding_box()["height"] >= 44
+        photo = page.locator(".hero figure img")
+        image = photo.bounding_box()
+        ratio = photo.evaluate("(img) => img.naturalHeight / img.naturalWidth")
+        assert abs(image["height"] - image["width"] * ratio) <= 1
+        caption = page.locator(".hero figcaption").bounding_box()
+        assert caption["y"] >= image["y"] + image["height"] - 1
+        address.focus()
+        page.keyboard.press("Tab")
+        assert comparison.evaluate("(link) => link === document.activeElement")
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/2023/08/12/cultural-significance-no-2/")
+        assert "1926" in page.locator("article.content").inner_text()
+        print("Mobile map, uncropped photo caption and keyboard comparison link passed.", flush=True)
+    finally:
+        page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="Optional system Chromium executable")
@@ -69,6 +97,7 @@ def run_journeys(args, mount):
                     print(f"{width}px: {count} requests, {size} body bytes", flush=True)
                     if count > 16 or size > 1_600_000:
                         raise RuntimeError(f"Journey exceeded 16 requests or 1,600,000 body bytes at {width}px")
+                check_photo_journey(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:
             server.shutdown()

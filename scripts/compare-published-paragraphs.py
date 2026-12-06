@@ -68,6 +68,17 @@ def main():
             missing = [str(i) for i, block in enumerate(blocks, start=1) if typography(block) not in folded]
             row["typography_normalized_matches"] = len(blocks) - len(missing)
             row["unmatched_source_paragraph_numbers"] = " ".join(missing)
+            cursor = 0
+            out_of_sequence = []
+            for number, block in enumerate(blocks, start=1):
+                paragraph = typography(block)
+                position = folded.find(paragraph, cursor)
+                if position < 0:
+                    out_of_sequence.append(str(number))
+                else:
+                    cursor = position + len(paragraph)
+            row["ordered_paragraph_matches"] = len(blocks) - len(out_of_sequence)
+            row["unmatched_in_sequence"] = " ".join(out_of_sequence)
             row["mobile_article_text_sha256"] = hashlib.sha256(body.encode()).hexdigest()
             print(row["public_path"], row["paragraphs_found_in_mobile_text"], "/", len(blocks), flush=True)
         browser.close()
@@ -76,6 +87,8 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     MATRIX.with_suffix(".tmp").replace(MATRIX)
+    if any(row["unmatched_in_sequence"] for row in docs):
+        raise SystemExit("Published paragraphs missing or out of order; see the matrix.")
 
 
 if __name__ == "__main__":

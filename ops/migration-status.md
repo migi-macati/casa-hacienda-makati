@@ -1,3 +1,11 @@
+## December 6, 2026 · WordPress migration and Pages preview
+
+Rebuilt deployed main `e27a975` offline using 82 verified original media inputs. All 97 live response hashes matched the prepared build. At 375 px the 299 nonempty public WordPress paragraphs appeared in order in the rendered main articles and pages after whitespace and typography normalization. Each repeated paragraph must match a later occurrence. The matrix records counts and paragraph numbers for each document. This check does not compare image captions, footnote order or historical claims.
+
+On PR #137 the Olympia map and the comparison of the 1910 and 1926 photographs now have distinct touch targets. The mobile caption sits below the full image. The added project-path browser check follows the photo link by keyboard. Local home-to-article measurements at 375 and 1280 px were 16 requests and 1,554,660 body bytes each.
+
+The December 5 candidate `56534bb` included the heads of #134 and #135. Six of nine Actions passed. Production HTTP, Gutenberg and the visual comparison each failed the required global noindex response-header assertion. On December 6 the live homepage retained its earlier headline, the sitemap returned 404, and a fresh response from /about/ lacked X-Robots-Tag. The conditional authorization in #136 still requires that header during preview. Do not mark these checks passed or enable indexing. Historical identification, third-party rights, PDF alternatives and assistive-technology acceptance require separate evidence.
+
 ## GitHub Pages production checkpoint · December 5, 2026
 
 Primary site: https://migi-macati.github.io/casa-hacienda-makati/. Main `e27a975ae54ed0bc5bb4732919f55301beb09022` matched successful Pages run [47288105529](https://github.com/migi-macati/casa-hacienda-makati/actions/runs/47288105529). The project sitemap on that revision returned 404. Live HTML retained meta noindex. The homepage response had no X-Robots-Tag. The project-local robots file does not control the github.io host root. Keep indexing on hold under [the owner's conditional authorization](https://github.com/migi-macati/casa-hacienda-makati/issues/136#issuecomment-6876730032).
