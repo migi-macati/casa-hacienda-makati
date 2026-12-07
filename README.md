@@ -13,3 +13,9 @@ The original WordPress site remains online at https://casahaciendamakati.wordpre
 - Preview HTML carries `noindex,nofollow`. The project-path robots file does not govern the github.io host. The live Pages response lacks the global `X-Robots-Tag` required by issue #136, including for direct PDF links. Keep the launch gate open.
 
 GitHub Pages publishes the main branch through .github/workflows/github-pages.yml. Run npm ci, npm run build, then node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/ from a clean checkout. Serve the resulting public directory at /casa-hacienda-makati/ for local acceptance. Match the successful Pages deployment to the merged SHA before checking the live site.
+
+## Recover the Pages build
+
+Use two clean checkouts of the same commit, the committed lockfile, and the same Node and npm versions. For the first build, run `npm ci --no-audit --no-fund`. Set `CHM_MEDIA_CACHE_MODE=populate` and `CHM_MEDIA_CACHE_DIR` to a new absolute directory outside either checkout before running `npm run build`. The build verifies each original against the pinned media inventory before caching it. Keep that cache private.
+
+For recovery on the same platform, use the warmed npm cache to run `npm ci --offline --no-audit --no-fund` in the second checkout. Run `npm run build` with `CHM_MEDIA_CACHE_MODE=offline` and the same absolute media cache directory. Run `node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/` once in each built checkout. Compare both prepared directories with `python scripts/compare-build-trees.py --first /path/to/first/public --second /path/to/second/public`. The comparison covers every path and byte, including the project-path sitemap. A matching local recovery leaves production verification pending.

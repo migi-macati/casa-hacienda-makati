@@ -1,3 +1,13 @@
+## December 7, 2026 · The address in the SEC decision
+
+Read all nine pages of the three original PDFs by visual inspection and matched their SHA-256 hashes to the pinned media inventory and the three live files. The [SEC listing](https://appointment.sec.gov.ph/decision-2012/sec-adm-case-no-12-12-275-the-revocation-of-the-certificate-of-approval-of-increase-of-capital-stock-of-victorias-milling-company-inc/) confirms case 12-12-275. Page 4 identifies 9126 Sultana Street, corner of Honradez Street, as Victorias Milling’s former business address. The Commission records notice of a move by January 14, 2008. Page 5 lifts the premature revocation order and returns the capital-stock matter to the registration department. The historical corner name is reported as printed. Its relationship to the project’s present-day J.B. Roxas locator requires separate street-history evidence. The decision does not settle property title or the identity of the surviving fabric.
+
+The two 2009 council resolutions authorized the mayor to negotiate and sign, first a lease with an option to buy, then a deed of sale. The May resolution supplies the address and both title numbers. The July resolution gives the number of lots and combined area. Neither scan is an executed deed. All three records have original editorial HTML summaries on the candidate homepage, linked to the scans. No scan was transcribed or added to the repository.
+
+Tested the prepared candidate at /casa-hacienda-makati/. At 375 px a keyboard user can follow the address link, expand the guide and reach each source in order. Chromium exposes all three document numbers and the former street address in its accessibility tree. The cold home-to-article journey used 16 requests and 1,556,397 body bytes at both 375 and 1280 px. An offline rebuild using the verified original-media cache reproduced all 109 Pages output files byte for byte. Manual screen-reader testing remains open.
+
+Live main e27a975 still matched successful Pages run 47288105529. The sitemap returned 404 and all three live PDF responses lacked the mandatory preview header. Issue #136 retains the November 14 conditional owner authorization. No launch or indexing change.
+
 ## December 6, 2026 · WordPress migration and Pages preview
 
 Rebuilt deployed main `e27a975` offline using 82 verified original media inputs. All 97 live response hashes matched the prepared build. At 375 px the 299 nonempty public WordPress paragraphs appeared in order in the rendered main articles and pages after whitespace and typography normalization. Each repeated paragraph must match a later occurrence. The matrix records counts and paragraph numbers for each document. This check does not compare image captions, footnote order or historical claims.

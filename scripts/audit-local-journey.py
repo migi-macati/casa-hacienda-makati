@@ -75,6 +75,39 @@ def check_photo_journey(browser, origin):
         page.close()
 
 
+def check_record_guide(browser, origin):
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    try:
+        page.goto(origin + "/", wait_until="networkidle")
+        jump = page.get_by_role("link", name="Read the records behind the address")
+        jump.focus()
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/#olympia-records")
+        guide = page.locator("#olympia-records")
+        summary = guide.locator("summary")
+        # Fragment navigation to a details element can focus its summary
+        # or the element itself. In the latter case Tab reaches the summary.
+        if not summary.evaluate("(el) => el === document.activeElement"):
+            page.keyboard.press("Tab")
+        assert summary.evaluate("(el) => el === document.activeElement")
+        page.keyboard.press("Space")
+        assert guide.evaluate("(el) => el.open")
+        for marker in ("2009-120", "2009-174", "12-12-275", "Honradez Street"):
+            assert marker in guide.aria_snapshot()
+        labels = ["Read Resolution 2009-120 (PDF, 2 pages)",
+                  "Read Resolution 2009-174 (PDF, 2 pages)",
+                  "SEC case listing", "Read decision 12-12-275 (PDF, 5 pages)"]
+        for label in labels:
+            page.keyboard.press("Tab")
+            link = guide.get_by_role("link", name=label, exact=True)
+            assert link.evaluate("(el) => el === document.activeElement")
+            if "PDF" in label:
+                assert link.evaluate("(el) => el.href").startswith(origin + "/media/")
+        print("Mobile keyboard and accessibility tree expose all three source guides.", flush=True)
+    finally:
+        page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="Optional system Chromium executable")
@@ -98,6 +131,7 @@ def run_journeys(args, mount):
                     if count > 16 or size > 1_600_000:
                         raise RuntimeError(f"Journey exceeded 16 requests or 1,600,000 body bytes at {width}px")
                 check_photo_journey(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
+                check_record_guide(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:
             server.shutdown()
