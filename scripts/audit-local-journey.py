@@ -55,8 +55,9 @@ def check_photo_journey(browser, origin):
         assert page.get_by_role("heading", level=1).inner_text() == "The house that tells Makati’s story."
         address = page.get_by_role("link", name="Locate the house on Sultana Street")
         assert "9126+Sultana+Street+Olympia+Makati" in address.get_attribute("href")
+        walls = page.get_by_role("link", name="See the roofless rooms in 2021")
         comparison = page.get_by_role("link", name="Compare the 1910 and 1926 photographs")
-        for link in (address, comparison):
+        for link in (address, walls, comparison):
             assert link.bounding_box()["height"] >= 44
         photo = page.locator(".hero figure img")
         image = photo.bounding_box()
@@ -65,6 +66,16 @@ def check_photo_journey(browser, origin):
         caption = page.locator(".hero figcaption").bounding_box()
         assert caption["y"] >= image["y"] + image["height"] - 1
         address.focus()
+        page.keyboard.press("Tab")
+        assert walls.evaluate("(link) => link === document.activeElement")
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/about/#olympia-walls")
+        figure = page.locator("#olympia-walls")
+        assert "July 12, 2021" in figure.locator("figcaption").inner_text()
+        assert "masonry walls" in figure.get_by_role("img").get_attribute("alt")
+        assert figure.get_by_role("img").evaluate("(img) => img.complete && img.naturalWidth > 0")
+        page.go_back(wait_until="networkidle")
+        walls.focus()
         page.keyboard.press("Tab")
         assert comparison.evaluate("(link) => link === document.activeElement")
         page.keyboard.press("Enter")
