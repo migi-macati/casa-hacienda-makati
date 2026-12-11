@@ -119,6 +119,25 @@ def check_record_guide(browser, origin):
         page.close()
 
 
+def check_shared_links(browser, origin):
+    for width in (320, 375, 1280):
+        page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+        try:
+            for path, selector in (("/about/#olympia-walls", "#olympia-walls"),
+                                   ("/#olympia-records", "#olympia-records summary")):
+                page.goto(origin + path, wait_until="networkidle")
+                target = page.locator(selector)
+                visible = target.evaluate("""el => {
+                    const box = el.getBoundingClientRect();
+                    const headerBottom = document.querySelector('.siteheader').getBoundingClientRect().bottom;
+                    const hit = document.elementFromPoint(box.left + 10, box.top + 8);
+                    return box.top >= headerBottom && box.top < innerHeight && el.contains(hit);
+                }""")
+                assert visible, f"Shared link covered at {width}px: {path}"
+        finally:
+            page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="Optional system Chromium executable")
@@ -143,6 +162,7 @@ def run_journeys(args, mount):
                         raise RuntimeError(f"Journey exceeded 16 requests or 1,600,000 body bytes at {width}px")
                 check_photo_journey(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_record_guide(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
+                check_shared_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:
             server.shutdown()

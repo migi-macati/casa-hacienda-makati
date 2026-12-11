@@ -11,7 +11,7 @@ const caption = 'July 12, 2021. The project marked the roofless rooms beside the
 const alt = 'Aerial view with the river on the left. A yellow pin marks open rooms divided by masonry walls beside a much larger roofed building.';
 const [figure] = figures;
 const original = '<figure class="wp-block-image size-large">';
-const anchored = '<figure id="olympia-walls" tabindex="-1" class="wp-block-image size-large">';
+const anchored = '<figure id="olympia-walls" tabindex="-1" style="scroll-margin-block-start:6rem" class="wp-block-image size-large">';
 if (figure.startsWith(original) && !html.includes('id="olympia-walls"') && !figure.includes('<figcaption>')) {
   const updated = figure.replace(original, anchored)
     .replace(/\balt="[^"]*"/, 'alt="' + alt + '"')
