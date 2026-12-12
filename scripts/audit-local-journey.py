@@ -1,5 +1,6 @@
 """Measure a cold homepage-to-article visit against the generated site on loopback."""
 import argparse
+import csv
 import tempfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -138,6 +139,32 @@ def check_shared_links(browser, origin):
             page.close()
 
 
+def check_citation_returns(browser, origin):
+    matrix = PUBLIC.parent / "ops" / "local-migration-matrix.csv"
+    with matrix.open() as source:
+        documents = [row for row in csv.DictReader(source) if row["kind"] != "media"]
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        for document in documents:
+            page.goto(origin + document["public_path"], wait_until="domcontentloaded")
+            ids = page.locator("article.content sup[data-fn]").evaluate_all(
+                "(nodes) => nodes.map(el => el.dataset.fn)")
+            assert len(ids) == int(document["ordered_source_notes"]), document["public_path"]
+            for uid in ids:
+                reference = page.locator(f'[id="{uid}-link"]')
+                reference.focus()
+                page.keyboard.press("Enter")
+                page.wait_for_url(origin + document["public_path"] + "#" + uid)
+                note = page.locator(f'li[id="{uid}"]')
+                assert note.is_visible()
+                note.locator(f'a[href="#{uid}-link"]').focus()
+                page.keyboard.press("Enter")
+                page.wait_for_url(origin + document["public_path"] + "#" + uid + "-link")
+                assert reference.evaluate("el => document.activeElement === el")
+    finally:
+        page.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="Optional system Chromium executable")
@@ -163,6 +190,7 @@ def run_journeys(args, mount):
                 check_photo_journey(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_record_guide(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_shared_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
+                check_citation_returns(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:
             server.shutdown()
