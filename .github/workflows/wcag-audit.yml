@@ -21,7 +21,8 @@ jobs:
       - run: npm install --no-save --package-lock=false --no-audit --no-fund axe-core@4.10.3
       - run: git diff --exit-code -- package-lock.json
       - run: pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
+      # ubuntu-24.04 already supplies the shared libraries used by Chromium.
+      - run: python -m playwright install chromium
       - run: python -m py_compile scripts/audit-wcag.py
       - run: python scripts/audit-wcag.py --self-test
       - run: npm run build

@@ -91,6 +91,13 @@ def check_record_guide(browser, origin):
     page = browser.new_page(viewport={"width": 375, "height": 812})
     try:
         page.goto(origin + "/", wait_until="networkidle")
+        first_source = page.get_by_role("link", name="Read the orphanage’s account (1921), p. 7")
+        next_source = page.get_by_role("link", name="Read the Health Service report for 1917, pp. 153–154")
+        assert first_source.get_attribute("href") == "https://archive.org/details/governmentorphan00philrich/page/7/mode/1up"
+        assert next_source.get_attribute("href") == "https://archive.org/details/acw9791.1917.001.umich.edu/page/153/mode/1up"
+        first_source.focus()
+        page.keyboard.press("Tab")
+        assert next_source.evaluate("(el) => el === document.activeElement")
         jump = page.get_by_role("link", name="Read the records behind the address")
         jump.focus()
         page.keyboard.press("Enter")
