@@ -12,11 +12,14 @@ ROOT = Path(__file__).resolve().parents[1]
 MATRIX = ROOT / "ops/local-migration-matrix.csv"
 
 
-def fetch(route):
+def fetch(route, expected_type):
     with urlopen(SITE + route, timeout=45) as response:
         if response.geturl() != SITE + route or response.status != 200:
             raise ValueError("Unexpected response for " + route)
-        return response.read()
+        media_type = response.headers.get_content_type()
+        if media_type != expected_type:
+            raise ValueError(f"Expected {expected_type} at {route}, received {media_type}")
+        return response.read(), media_type
 
 
 def main():
@@ -26,14 +29,17 @@ def main():
     args = parser.parse_args()
     with MATRIX.open() as source:
         rows = list(csv.DictReader(source))
-    inventory = json.loads(fetch("/media-integrity.json"))["assets"]
+    integrity, _ = fetch("/media-integrity.json", "application/json")
+    inventory = json.loads(integrity)["assets"]
     manifest = {item["path"]: item for item in inventory}
     if len(rows) != 97 or len(manifest) != 82 or len({r["public_path"] for r in rows}) != 97:
         raise ValueError("Unexpected inventory")
 
     def verify(row):
         path = row["public_path"]
-        data = fetch(path)
+        types = {".webp": "image/webp", ".gif": "image/gif", ".pdf": "application/pdf"}
+        expected_type = types[Path(path).suffix] if row["kind"] == "media" else "text/html"
+        data, row["pages_content_type"] = fetch(path, expected_type)
         sha = hashlib.sha256(data).hexdigest()
         row.update(pages_url=SITE + path, pages_sha256=sha, pages_bytes=len(data))
         if row["kind"] == "media":

@@ -50,7 +50,7 @@ def measure(browser, origin, width):
 
 
 def check_photo_journey(browser, origin):
-    page = browser.new_page(viewport={"width": 375, "height": 812})
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
         page.goto(origin + "/", wait_until="networkidle")
         assert page.get_by_role("heading", level=1).inner_text() == "The house that tells Makati’s story."
@@ -80,8 +80,31 @@ def check_photo_journey(browser, origin):
         page.keyboard.press("Tab")
         assert comparison.evaluate("(link) => link === document.activeElement")
         page.keyboard.press("Enter")
-        page.wait_for_url(origin + "/2023/08/12/cultural-significance-no-2/")
-        assert "1926" in page.locator("article.content").inner_text()
+        page.wait_for_url(origin + "/2023/08/12/cultural-significance-no-2/#facade-comparison")
+        figure = page.locator("#facade-comparison")
+        assert figure.evaluate("(el) => el === document.activeElement")
+        for width in (320, 375, 1280):
+            page.set_viewport_size({"width": width, "height": 812})
+            figure.evaluate("(el) => el.scrollIntoView({behavior: 'instant'})")
+            image = figure.get_by_role("img")
+            image.evaluate("(el) => el.decode()")
+            box = image.bounding_box()
+            assert box["y"] >= page.locator(".siteheader").bounding_box()["height"] - 1
+            assert box["x"] >= 0 and box["x"] + box["width"] <= width + 1
+            caption = figure.locator("figcaption")
+            assert caption.evaluate("(el) => parseFloat(getComputedStyle(el).fontSize)") >= 16
+            for phrase in ("garden path", "1926", "ground level", "Ronnie Seramines", "under study"):
+                assert phrase in caption.aria_snapshot()
+        figure.focus()
+        page.keyboard.press("Tab")
+        enlarge = figure.get_by_role("link", name="Open the full-size comparison")
+        assert enlarge.evaluate("(el) => el === document.activeElement")
+        assert enlarge.get_attribute("href") == image.get_attribute("src")
+        page.keyboard.press("Tab")
+        assert figure.get_by_role("link", name="See the Olympia walls in 2021").evaluate(
+            "(el) => el === document.activeElement")
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/about/#olympia-walls")
         print("Mobile map, uncropped photo caption and keyboard comparison link passed.", flush=True)
     finally:
         page.close()
@@ -132,7 +155,8 @@ def check_shared_links(browser, origin):
         page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
         try:
             for path, selector in (("/about/#olympia-walls", "#olympia-walls"),
-                                   ("/#olympia-records", "#olympia-records summary")):
+                                   ("/#olympia-records", "#olympia-records summary"),
+                                   ("/2023/08/12/cultural-significance-no-2/#facade-comparison", "#facade-comparison")):
                 page.goto(origin + path, wait_until="networkidle")
                 target = page.locator(selector)
                 visible = target.evaluate("""el => {

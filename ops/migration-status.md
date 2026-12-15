@@ -1,3 +1,11 @@
+## December 15, 2026 · Reading the two façades on a phone
+
+The candidate homepage comparison link now lands on the original illustrated figure in Cultural Significance No. 2. A new caption directs readers to the garden path in the view labelled about 1910 and the ground-floor pillars in the 1926 corner view. The labels and photo credits are attributed to the original article. Matching the photographs to the surviving walls still requires evidence. Readers can open the existing full-size comparison or follow the link to the dated Olympia aerial. No new image was acquired or republished.
+
+Served the candidate at the GitHub project path. At 320, 375 and 1280 CSS pixels, the shared fragment placed the comparison below the header. Keyboard activation focused the figure and reached its full-size image and the 2021 aerial in order. The captions appeared in the Chromium accessibility tree. The cold homepage-to-article journey used 16 requests and 1,558,389 body bytes at both measured widths (375 and 1280 px). All 194 distinct internal destinations and fragments on the 16 candidate pages resolved.
+
+Rebuilt deployed main offline and compared all 97 responses. The matrix now records the HTTP content type alongside each matching byte hash: 15 HTML documents, 78 WebP images, one GIF and three PDFs. Reproduce with `scripts/verify-pages-matrix.py` against the Pages-prepared output for the deployed SHA. Live main still serves the previous homepage and returns 404 for the sitemap. The homepage, About, search index and a direct council-resolution PDF lacked the required preview header.
+
 ## December 14, 2026 · Finding the town in the 1914 law
 
 Section 1 of [Act No. 2390](https://angkaalaman.com/library/act/2390/) spells the town “San Pedro Macati,” places it in Rizal Province and gives its new name as Makati. The candidate homepage now points readers to that passage alongside the [1995 city charter](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/2719). The statute identifies a municipality. Establishing which part of the estate house survives requires different evidence.
