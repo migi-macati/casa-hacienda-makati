@@ -3,8 +3,11 @@ import argparse
 import csv
 import hashlib
 import json
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import urlopen
 
 SITE = "https://migi-macati.github.io/casa-hacienda-makati"
@@ -20,6 +23,60 @@ def fetch(route, expected_type):
         if media_type != expected_type:
             raise ValueError(f"Expected {expected_type} at {route}, received {media_type}")
         return response.read(), media_type
+
+
+class MediaReferences(HTMLParser):
+    """Record explicit HTML references on each verified published page."""
+
+    def __init__(self, route, uses):
+        super().__init__()
+        self.route = route
+        self.uses = uses
+
+    def handle_starttag(self, tag, attrs):
+        for attr, value in attrs:
+            if not value:
+                continue
+            if attr not in {"src", "href", "data"}:
+                if "/media/" in value:
+                    raise ValueError(f"Unclassified media reference in {tag}[{attr}] on {self.route}")
+                continue
+            url = urlsplit(urljoin(SITE + self.route, value))
+            site = urlsplit(SITE)
+            if url.netloc != site.netloc or not url.path.startswith(site.path + "/media/"):
+                continue
+            path = unquote(url.path.removeprefix(site.path))
+            if path not in self.uses:
+                raise ValueError(f"Unknown media path {path} on {self.route}")
+            self.uses[path].add((self.route, f"{tag}[{attr}]"))
+
+
+def record_media_uses(rows, built_public, homepage):
+    assets = [row for row in rows if row["kind"] == "media"]
+    uses = {row["public_path"]: set() for row in assets}
+    pages = {"/": homepage}
+    for row in rows:
+        if row["kind"] != "media":
+            route = row["public_path"]
+            pages[route] = (built_public / route.lstrip("/") / "index.html").read_bytes()
+    for route, body in pages.items():
+        parser = MediaReferences(route, uses)
+        parser.feed(body.decode("utf-8"))
+        parser.close()
+
+    identical = defaultdict(list)
+    for asset in assets:
+        identical[asset["locked_source_git_blob_or_sha256"]].append(asset["public_path"])
+    for asset in assets:
+        path = asset["public_path"]
+        refs = sorted(uses[path])
+        routes = sorted({route for route, _ in refs})
+        asset["pages_html_referring_routes"] = " | ".join(routes)
+        asset["pages_html_reference_attributes"] = " | ".join(sorted({attr for _, attr in refs}))
+        asset["pages_html_referring_route_count"] = len(routes)
+        asset["other_paths_with_identical_source_bytes"] = " | ".join(
+            sorted(other for other in identical[asset["locked_source_git_blob_or_sha256"]] if other != path)
+        )
 
 
 def main():
@@ -59,8 +116,13 @@ def main():
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         verified = list(pool.map(verify, rows))
+    homepage, _ = fetch("/", "text/html")
+    if homepage != (args.built_public / "index.html").read_bytes():
+        raise ValueError("Rebuilt homepage differs from Pages")
+    record_media_uses(verified, args.built_public, homepage)
+    fields = dict.fromkeys(field for row in verified for field in row)
     with MATRIX.with_suffix(".tmp").open("w") as output:
-        writer = csv.DictWriter(output, fieldnames=list(verified[0]), lineterminator="\n")
+        writer = csv.DictWriter(output, fieldnames=list(fields), lineterminator="\n")
         writer.writeheader()
         writer.writerows(verified)
     MATRIX.with_suffix(".tmp").replace(MATRIX)
