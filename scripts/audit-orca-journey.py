@@ -3,8 +3,11 @@
 Run under Xvfb and a private D-Bus session with Orca, xdotool and headed
 Playwright Chromium installed. Only Orca's speech-output records count.
 """
+import errno
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import FileIO
 from pathlib import Path
 from subprocess import DEVNULL, Popen, TimeoutExpired, check_output, run
 from tempfile import TemporaryDirectory
@@ -16,6 +19,22 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "/casa-hacienda-makati"
+
+
+def capture_debug(master, log):
+    # Orca opens regular debug files with block buffering. A terminal makes
+    # each speech record observable while focus is still on the same link.
+    with FileIO(master, "r") as terminal, log.open("wb", buffering=0) as output:
+        while True:
+            try:
+                block = terminal.read(65536)
+            except OSError as error:
+                if error.errno == errno.EIO:  # Linux PTY slave closed
+                    return
+                raise
+            if not block:
+                return
+            output.write(block)
 
 
 def speech_since(log, offset):
@@ -68,8 +87,12 @@ def main():
         with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=work)) as server:
             Thread(target=server.serve_forever, daemon=True).start()
             log = work / "orca.log"
-            reader = Popen(["orca", "--debug-file", str(log), "-u", str(work / "preferences")],
-                           stdout=DEVNULL)
+            master, slave = os.openpty()
+            capture = Thread(target=capture_debug, args=(master, log), daemon=True)
+            capture.start()
+            reader = Popen(["orca", "--debug-file", "/dev/stdout", "-u", str(work / "preferences")],
+                           stdin=DEVNULL, stdout=slave)
+            os.close(slave)
             try:
                 with sync_playwright() as playwright:
                     browser = playwright.chromium.launch(headless=False,
@@ -96,6 +119,7 @@ def main():
                 except TimeoutExpired:
                     reader.kill()
                     reader.wait()
+                capture.join(timeout=3)
                 server.shutdown()
 
 
