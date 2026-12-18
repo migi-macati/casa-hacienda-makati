@@ -33,3 +33,15 @@ jobs:
           name: published-wcag-desktop-mobile
           path: wcag-accessibility-audit.json
           if-no-files-found: ignore
+      - name: Install the Orca screen reader and display tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get install --no-install-recommends -y orca xvfb xauth xdotool dbus-x11
+      - name: Hear the house locator and photograph links through Orca
+        env:
+          ACCESSIBILITY_ENABLED: '1'
+          GTK_A11Y: always
+          NO_AT_BRIDGE: '0'
+        run: |
+          node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/
+          xvfb-run -a dbus-run-session -- python scripts/audit-orca-journey.py
