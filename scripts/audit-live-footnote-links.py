@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-ORIGIN = 'https://casa-hacienda-makati.vercel.app'
+ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
 ROUTE = '/2023/10/21/cultural-significance-no-10/'
 REF = re.compile(r'<sup data-fn="([0-9a-f-]{36})" class="fn"><a href="#\1" id="\1-link" aria-label="Go to source note (\d+)">(\d+)</a></sup>')
 

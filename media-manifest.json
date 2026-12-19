@@ -1,7 +1,6 @@
 {
   "schema_version": 1,
-  "mirror_origin": "https://casa-hacienda-makati-1jer8yfur-better-makati.vercel.app",
-  "notes": "Original owner-provided media export mapped from October 10 2026 WordPress WXR. Mirror origin is a prior verified staging deployment; on failure fallback to WordPress source during build. Preserve archival credits and verify reuse permissions before final cutover.",
+  "notes": "The 82 published assets map to the October 10, 2026 WordPress export. The build checks original bytes against ops/original-media-provenance.json before conversion or offline reuse.",
   "assets": [
     {
       "source": "https://casahaciendamakati.wordpress.com/wp-content/uploads/2022/06/casa-principal-colored.jpg",

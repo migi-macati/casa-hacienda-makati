@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 LOCK = json.loads((ROOT / "ops/published-search-sources.json").read_text())
 SNAPSHOT = r"""() => {
   const article = document.querySelector('article.content');

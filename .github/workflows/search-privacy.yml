@@ -19,7 +19,8 @@ jobs:
       - run: node scripts/audit-npm-lockfile.mjs
       - run: git diff --exit-code -- package-lock.json
       - run: pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
+      # ubuntu-24.04 already supplies the shared libraries used by Chromium.
+      - run: python -m playwright install chromium
       - run: npm run build
       - run: python scripts/audit-search-browser.py
       - run: python scripts/audit-wordpress-embed-browser.py
@@ -31,3 +32,7 @@ jobs:
       - run: python scripts/audit-print-browser.py
       - run: python scripts/audit-footnote-links-browser.py
       - run: python scripts/audit-original-source-note-labels.py
+      - name: Prepare candidate at the production project path
+        run: node scripts/prepare-pages.mjs https://migi-macati.github.io/casa-hacienda-makati/
+      - name: Measure mobile and desktop reading journeys
+        run: python scripts/audit-local-journey.py

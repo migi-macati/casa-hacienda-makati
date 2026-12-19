@@ -2,6 +2,7 @@
 """Read-only deployed HTTP, browser and media-byte acceptance; no private routes."""
 import concurrent.futures
 import hashlib
+from pages_routes import archive_index, archive_link, archive_path
 import json
 import re
 import sys
@@ -9,7 +10,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 
 class SameOrigin(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -355,8 +356,8 @@ def check_live_mobile_nav(page, route):
         menus: menus.length, summaries: menu?.querySelectorAll(':scope > summary').length,
         summaryText: summary?.textContent.trim(), navLabel: nav?.getAttribute('aria-label'),
         links: nav && [...nav.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
-        scriptCount: document.querySelectorAll('script[src="/assets/mobile-nav-keyboard.js"]').length,
-        scriptSrc: document.querySelector('script[src="/assets/mobile-nav-keyboard.js"]')?.src,
+        scriptCount: document.querySelectorAll('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]').length,
+        scriptSrc: document.querySelector('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]')?.src,
         initiallyOpen: menu?.open,
         summaryVisible: !!(rect && rect.width > 0 && rect.height >= 44 &&
           getComputedStyle(summary).visibility === 'visible'),
@@ -364,6 +365,7 @@ def check_live_mobile_nav(page, route):
         summaryFocusable: !!(summary && summary.tabIndex >= 0)
       };
     }""")
+    snapshot["links"] = [archive_link(link) for link in snapshot["links"]]
     validate_mobile_nav_snapshot(snapshot, route)
     summary = page.locator('details.mobile-nav > summary')
     menu = page.locator('details.mobile-nav')
@@ -461,6 +463,8 @@ def check_live_historical_search(page, index, width):
             "pagesHidden": page.locator("#page-results").is_hidden(),
             "nothingVisible": page.locator("#nothing").is_visible(),
         }
+        for key in ("articles", "pages"):
+            s[key] = [archive_path(path) for path in s[key]]
         return validate_live_search_snapshot(s, known_routes, query)
     for first, second, label in (
             ("Macati", "Makati", "historical place spelling"),
@@ -691,9 +695,12 @@ def main():
         self_test(); return
     if len(sys.argv) != 1:
         raise SystemExit("Usage: python scripts/audit-production.py [--self-test]")
-    index = validate_index(get_json("/search-index.json"), get_json("/search-provenance.json"))
+    index = archive_index(validate_index(get_json("/search-index.json"), get_json("/search-provenance.json")))
     manifest = json.loads(Path("media-manifest.json").read_text())
-    assets = validate_media(manifest, get_json("/media-integrity.json"))
+    inventory = get_json("/media-integrity.json")
+    for asset in inventory["assets"]:
+        asset["path"] = archive_path(asset["path"])
+    assets = validate_media(manifest, inventory)
     if "Disallow: /" not in get_bytes("/robots.txt", 20000).decode():
         raise AssertionError("Robots exclusion missing")
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:

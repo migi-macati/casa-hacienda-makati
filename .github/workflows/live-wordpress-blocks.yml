@@ -12,7 +12,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
+      # ubuntu-24.04 already supplies the shared libraries used by Chromium.
+      - run: python -m playwright install chromium
       - run: python -m py_compile scripts/audit-live-wordpress-blocks.py
       - run: python scripts/audit-live-wordpress-blocks.py --self-test
       - run: python scripts/audit-live-wordpress-blocks.py
