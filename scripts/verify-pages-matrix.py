@@ -22,7 +22,18 @@ def fetch(route, expected_type):
         media_type = response.headers.get_content_type()
         if media_type != expected_type:
             raise ValueError(f"Expected {expected_type} at {route}, received {media_type}")
-        return response.read(), media_type
+        return response.read(), media_type, response.headers
+
+
+class RobotsDirectives(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.values = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "meta" and (attributes.get("name") or "").lower() == "robots":
+            self.values.append(attributes.get("content") or "(empty)")
 
 
 class MediaReferences(HTMLParser):
@@ -86,7 +97,7 @@ def main():
     args = parser.parse_args()
     with MATRIX.open() as source:
         rows = list(csv.DictReader(source))
-    integrity, _ = fetch("/media-integrity.json", "application/json")
+    integrity, _, _ = fetch("/media-integrity.json", "application/json")
     inventory = json.loads(integrity)["assets"]
     manifest = {item["path"]: item for item in inventory}
     if len(rows) != 97 or len(manifest) != 82 or len({r["public_path"] for r in rows}) != 97:
@@ -96,7 +107,16 @@ def main():
         path = row["public_path"]
         types = {".webp": "image/webp", ".gif": "image/gif", ".pdf": "application/pdf"}
         expected_type = types[Path(path).suffix] if row["kind"] == "media" else "text/html"
-        data, row["pages_content_type"] = fetch(path, expected_type)
+        data, row["pages_content_type"], headers = fetch(path, expected_type)
+        for name in ("X-Robots-Tag", "X-Content-Type-Options", "Referrer-Policy", "X-Frame-Options"):
+            column = "pages_header_" + name.lower().replace("-", "_")
+            row[column] = " | ".join(headers.get_all(name) or ["(absent)"])
+        row["pages_html_robots"] = "(non-HTML)"
+        if expected_type == "text/html":
+            directives = RobotsDirectives()
+            directives.feed(data.decode("utf-8"))
+            directives.close()
+            row["pages_html_robots"] = " | ".join(directives.values) or "(absent)"
         sha = hashlib.sha256(data).hexdigest()
         row.update(pages_url=SITE + path, pages_sha256=sha, pages_bytes=len(data))
         if row["kind"] == "media":
@@ -116,7 +136,7 @@ def main():
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         verified = list(pool.map(verify, rows))
-    homepage, _ = fetch("/", "text/html")
+    homepage, _, _ = fetch("/", "text/html")
     if homepage != (args.built_public / "index.html").read_bytes():
         raise ValueError("Rebuilt homepage differs from Pages")
     record_media_uses(verified, args.built_public, homepage)

@@ -1,3 +1,11 @@
+## December 19, 2026 · What can we say about the first six nights?
+
+The candidate homepage now dates the description of upstairs sleeping quarters to the [orphanage’s 1921 account, p. 7](https://archive.org/details/governmentorphan00philrich/page/7/mode/1up). The first 60 girls arrived six days before the [engineer recorded completion of the repairs](https://archive.org/details/acw9791.1917.001.umich.edu/page/153/mode/1up). Their sleeping arrangements during that interval are unknown.
+
+The live deployment of main `e27a975` matched the prepared main build on the homepage and all 97 matrix items. To reproduce the new item-level evidence, run `python scripts/verify-pages-matrix.py /path/to/prepared/main/public MAIN_SHA`. All 15 article and page responses contained the HTML robots directive `noindex,nofollow`. On all 97 direct responses, including the three PDFs, the four headers in `ops/pages-preview-policy.json` were absent. The project robots file returned its disallow rule and the live sitemap returned 404. The matrix records observations, while the independent workflows continue to enforce issue #136.
+
+The December 18 [candidate screen-reader run](https://github.com/migi-macati/casa-hacienda-makati/actions/runs/50242583854) recorded Orca announcing the map link and the 2021 photograph link and verified that Enter opened the photograph. The [successful Pages run](https://github.com/migi-macati/casa-hacienda-makati/actions/runs/47288105529) deployed the earlier homepage. A screen-reader pass on the candidate does not establish that the live site offers that journey.
+
 ## December 16, 2026 · Which pages use the archive photographs?
 
 The 82 media paths represent 72 distinct sets of original bytes. Six groups contain identical originals at two or more paths. In particular, the June 2022 coloured Casa Principal image and the October 2023 version used on About have identical source hashes. The watermarked version on the homepage has a different hash. Keep each URL in recovery and review the credit and permitted use of each version.
