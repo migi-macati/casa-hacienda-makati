@@ -170,6 +170,31 @@ def check_shared_links(browser, origin):
             page.close()
 
 
+def check_missing_page_links(browser, origin):
+    page = browser.new_page(viewport={"width": 320, "height": 740}, reduced_motion="reduce")
+    try:
+        page.goto(origin + "/404.html")
+        assert page.title() == "Page not found | Casa Hacienda de San Pedro Macati"
+        search = page.get_by_role("link", name="Search the published articles and pages")
+        search.focus()
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/#find")
+        field = page.get_by_role("searchbox")
+        assert field.evaluate("(el) => el === document.activeElement")
+        assert field.bounding_box()["y"] >= page.locator(".siteheader").bounding_box()["height"]
+        page.keyboard.type("orphanage")
+        page.wait_for_function("() => /[1-9]\\d* results? found/.test(document.querySelector('#search-status').textContent)")
+        page.go_back()
+        photo = page.get_by_role("link", name="See the roofless rooms in the 2021 photograph")
+        photo.focus()
+        page.keyboard.press("Enter")
+        page.wait_for_url(origin + "/about/#olympia-walls")
+        assert "July 12, 2021" in page.locator("#olympia-walls figcaption").inner_text()
+        print("At 320px, the 404 links reach a focused, working search and the dated photograph.", flush=True)
+    finally:
+        page.close()
+
+
 def check_citation_returns(browser, origin):
     matrix = PUBLIC.parent / "ops" / "local-migration-matrix.csv"
     with matrix.open() as source:
@@ -221,6 +246,7 @@ def run_journeys(args, mount):
                 check_photo_journey(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_record_guide(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_shared_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
+                check_missing_page_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_citation_returns(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:

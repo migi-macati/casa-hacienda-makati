@@ -7,6 +7,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import urlopen
 
@@ -90,10 +91,40 @@ def record_media_uses(rows, built_public, homepage):
         )
 
 
+def verify_release(public):
+    # Document and media bytes have already been checked by the matrix. Check
+    # the files they rely on, including both ways Pages serves the 404 template.
+    files = ["404.html", "robots.txt", "sitemap.xml", "search-index.json",
+             "search-provenance.json", "media-integrity.json"]
+    assets = [path for path in (public / "assets").rglob("*") if path.is_file()]
+    files.extend(path.relative_to(public).as_posix() for path in sorted(assets))
+    for name in files:
+        url = SITE + "/" + name
+        with urlopen(url, timeout=45) as response:
+            if response.status != 200 or response.geturl() != url:
+                raise ValueError("Unexpected release-file response: " + url)
+            if response.read() != (public / name).read_bytes():
+                raise ValueError("Live file differs from deployed artifact: " + name)
+
+    missing = SITE + "/__chm_qa_unpublished_route_20261028__/"
+    try:
+        with urlopen(missing, timeout=45):
+            raise ValueError("Unknown route returned success: " + missing)
+    except HTTPError as error:
+        with error:
+            if error.code != 404 or error.geturl() != missing:
+                raise ValueError("Unexpected missing-route response: " + missing) from error
+            if error.read() != (public / "404.html").read_bytes():
+                raise ValueError("Unknown route returned a different 404 template")
+    print(f"{len(files)} supporting files and the HTTP 404 body match the deployment artifact.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("built_public", type=Path, help="Pages-prepared output from the deployed main revision")
     parser.add_argument("main_sha", help="SHA used for the independently rebuilt output")
+    parser.add_argument("--verify-release", action="store_true",
+                        help="Also compare the release sitemap, search files, assets and HTTP 404 template")
     args = parser.parse_args()
     with MATRIX.open() as source:
         rows = list(csv.DictReader(source))
@@ -139,6 +170,8 @@ def main():
     homepage, _, _ = fetch("/", "text/html")
     if homepage != (args.built_public / "index.html").read_bytes():
         raise ValueError("Rebuilt homepage differs from Pages")
+    if args.verify_release:
+        verify_release(args.built_public)
     record_media_uses(verified, args.built_public, homepage)
     fields = dict.fromkeys(field for row in verified for field in row)
     with MATRIX.with_suffix(".tmp").open("w") as output:
@@ -146,6 +179,7 @@ def main():
         writer.writeheader()
         writer.writerows(verified)
     MATRIX.with_suffix(".tmp").replace(MATRIX)
+    print(f"Homepage and {len(verified)} matrix items match {args.main_sha}.")
 
 
 if __name__ == "__main__":
