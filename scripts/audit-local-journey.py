@@ -195,6 +195,35 @@ def check_missing_page_links(browser, origin):
         page.close()
 
 
+def check_orphanage_search(browser, origin):
+    cases = [
+        ("226 residents", "Read the 1921 resident count", "226 residents in 1921", "governmentorphan00philrich/page/7/"),
+        ("1917 deep well", "Check the 1917 repair dates", "finished on February 18", "acw9791.1917.001.umich.edu/page/153/"),
+    ]
+    for offline_index in (False, True):
+        page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+        try:
+            if offline_index:
+                page.route("**/search-index.json", lambda route: route.abort())
+            for query, label, fact, source_page in cases:
+                page.goto(origin + "/#find", wait_until="networkidle")
+                if offline_index:
+                    assert "temporarily unavailable" in page.locator("#search-status").inner_text()
+                page.get_by_role("searchbox").fill(query)
+                link = page.get_by_role("link", name=label)
+                assert link.is_visible()
+                link.focus()
+                page.keyboard.press("Enter")
+                note = page.locator("#editorial-note")
+                assert note.evaluate("(el) => el === document.activeElement")
+                assert note.bounding_box()["y"] >= page.locator(".siteheader").bounding_box()["height"] - 1
+                assert fact in note.inner_text()
+                assert source_page in note.get_by_role("link").get_attribute("href")
+        finally:
+            page.close()
+    print("Both Casa Quinta search results reached the cited correction with and without the index.", flush=True)
+
+
 def check_citation_returns(browser, origin):
     matrix = PUBLIC.parent / "ops" / "local-migration-matrix.csv"
     with matrix.open() as source:
@@ -247,6 +276,7 @@ def run_journeys(args, mount):
                 check_record_guide(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_shared_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_missing_page_links(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
+                check_orphanage_search(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 check_citation_returns(browser, f"http://127.0.0.1:{server.server_port}/casa-hacienda-makati")
                 browser.close()
         finally:

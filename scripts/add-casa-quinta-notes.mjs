@@ -27,7 +27,7 @@ for (const note of notes) {
     throw new Error('Original article or annotation boundary changed: ' + path);
   }
   const link = '<p><a href="#editorial-note">Read the historical correction</a></p>';
-  const box = '<section id="editorial-note" aria-labelledby="editorial-note-heading"><h2 id="editorial-note-heading">Editorial note · ' +
+  const box = '<section id="editorial-note" tabindex="-1" style="scroll-margin-block-start:6rem" aria-labelledby="editorial-note-heading"><h2 id="editorial-note-heading">Editorial note · ' +
     note.title + '</h2><p>' + note.text + '</p><p><a href="' + note.url + '">' + note.source + '</a></p></section>';
   if (html.includes('id="editorial-note"')) {
     if (!html.includes(box) || !html.includes(link)) throw new Error('Annotation changed: ' + path);
