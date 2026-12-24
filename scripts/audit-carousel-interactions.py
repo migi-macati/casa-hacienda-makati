@@ -5,13 +5,14 @@ Only public homepages; never submit forms, follow carousel links, or publish med
 This diagnostic does not certify WCAG, rights, or WordPress visual parity.
 """
 import argparse
+from pages_routes import archive_path
 import json
 import re
 import urllib.parse
 from pathlib import Path
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-DEPLOYED = "https://casa-hacienda-makati.vercel.app"
+DEPLOYED = "https://migi-macati.github.io/casa-hacienda-makati"
 SELECTOR = ".wp-block-newspack-blocks-carousel"
 VIEWPORTS = ((1280, 800), (375, 812))
 MOTIONS = ("reduce", "no-preference")
@@ -84,7 +85,7 @@ def visible_destinations(page, origin):
         if same_origin(href, origin):
             u = urllib.parse.urlsplit(href)
             if not u.query:
-                paths.add(u.path)
+                paths.add(archive_path(u.path) if origin == DEPLOYED else u.path)
     return paths
 
 def sample(original_targets):

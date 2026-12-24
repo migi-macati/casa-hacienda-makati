@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Conservative read-only deployed heritage feature inventory; not feature acceptance."""
 import argparse
+from pages_routes import archive_index
 import json
 import re
 import urllib.parse
@@ -9,7 +10,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 FEATURES = ("timeline", "people", "places", "events", "sources", "maps", "then-and-now")
 
 class Page(HTMLParser):
@@ -135,7 +136,7 @@ def main():
     if args.self_test:
         self_test()
         return
-    rows = [inspect(route, fetch(route)) for route in routes(json.loads(fetch("/search-index.json")))]
+    rows = [inspect(route, fetch(route)) for route in routes(archive_index(json.loads(fetch("/search-index.json"))))]
     summary = summarize(rows)
     if len(rows) != 16:
         raise AssertionError("Incomplete public-route audit")

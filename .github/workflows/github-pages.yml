@@ -8,6 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,3 +40,27 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deploy
+
+  verify:
+    name: Compare live Pages responses with the deployed build
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: pages-artifact
+      - name: Read the archive uploaded by this workflow
+        run: |
+          python - <<'PYTHON'
+          import tarfile
+          with tarfile.open("pages-artifact/artifact.tar") as archive:
+              archive.extractall("deployed-site", filter="data")
+          PYTHON
+      - name: Verify the public project path against this main commit
+        run: python scripts/verify-pages-matrix.py deployed-site "$GITHUB_SHA" --verify-release

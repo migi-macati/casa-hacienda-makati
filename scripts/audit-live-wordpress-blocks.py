@@ -11,7 +11,7 @@ import math
 import re
 from urllib.parse import urlsplit
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 ROUTES = {
     "/about/": {"small": 14, "medium": 0, "large": 0, "xlarge": 0},
     "/cultural-significance/": {"small": 12, "medium": 1, "large": 0, "xlarge": 0},
