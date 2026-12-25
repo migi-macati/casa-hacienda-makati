@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 PERSON_IDS = ["pedro-de-brito", "pedro-p-roxas", "julia-tuason"]
 LINKS = [
     "https://philhistoricsites.nhcp.gov.ph/registry_database/san-pedro-macati/",

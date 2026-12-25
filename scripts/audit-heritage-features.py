@@ -9,7 +9,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 FEATURES = ("timeline", "people", "places", "events", "sources", "maps", "then-and-now")
 
 class Page(HTMLParser):
@@ -67,7 +67,7 @@ def inspect(path, html):
         if u.netloc != urllib.parse.urlsplit(ORIGIN).netloc:
             external += 1
         for feature in FEATURES:
-            if u.netloc == urllib.parse.urlsplit(ORIGIN).netloc and u.path == "/" + feature + "/":
+            if u.netloc == urllib.parse.urlsplit(ORIGIN).netloc and u.path in ("/" + feature + "/", "/casa-hacienda-makati/" + feature + "/"):
                 feature_links.add(feature)
     return {"route": path, "noindex": p.noindex, "h1Count": p.h1,
             "linkCount": len(p.links), "externalLinksNotVerifiedAsSources": external,

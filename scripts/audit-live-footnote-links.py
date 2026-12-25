@@ -10,7 +10,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-ORIGIN = 'https://casa-hacienda-makati.vercel.app'
+from pages_routes import valid_optional_header
+
+ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
 ROUTE = '/2023/10/21/cultural-significance-no-10/'
 REF = re.compile(r'<sup data-fn="([0-9a-f-]{36})" class="fn"><a href="#\1" id="\1-link" aria-label="Go to source note (\d+)">(\d+)</a></sup>')
 
@@ -78,8 +80,7 @@ def audit():
                 response = page.goto(ORIGIN + ROUTE, wait_until='domcontentloaded', timeout=45000)
                 assert response and response.status == 200 and page.url == ORIGIN + ROUTE
                 headers = response.headers
-                assert 'noindex' in headers.get('x-robots-tag', '').lower()
-                assert 'nofollow' in headers.get('x-robots-tag', '').lower()
+                assert valid_optional_header(headers.get('x-robots-tag'))
                 matches = validate_html(response.text())
                 refs = page.locator('article.content sup[data-fn]')
                 assert refs.count() == 13
@@ -98,7 +99,7 @@ def audit():
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
                 assert not external, ('external requests blocked', external)
                 records.append({'width': width, 'javascript': js, 'references': 13,
-                                'noindex_header': True, 'noindex_meta': True,
+                                'noindex_header': headers.get('x-robots-tag'), 'noindex_meta': True,
                                 'external_requests': 0, 'keyboard': 'pass'})
                 print(f'LIVE source notes PASS: {width}px JS={js}, 13 links', flush=True)
                 context.close()

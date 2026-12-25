@@ -15,7 +15,9 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-ORIGIN = 'https://casa-hacienda-makati.vercel.app'
+from pages_routes import normalize_index, local_href
+
+ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
 AXE = Path('node_modules/axe-core/axe.min.js')
 TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 VIEWPORTS = [(1280, 800), (375, 812)]
@@ -53,7 +55,7 @@ def fetch_index():
         data = response.read(2 * 1024 * 1024 + 1)
     if len(data) > 2 * 1024 * 1024:
         raise AssertionError('Search index exceeds size cap')
-    return json.loads(data)
+    return normalize_index(json.loads(data)) if ORIGIN.startswith('https://') else json.loads(data)
 
 def audit(routes):
     from playwright.sync_api import sync_playwright

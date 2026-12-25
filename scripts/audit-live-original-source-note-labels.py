@@ -11,7 +11,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-ORIGIN = 'https://casa-hacienda-makati.vercel.app'
+from pages_routes import valid_optional_header
+
+ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
 TARGETS = [
     ('/2023/08/12/cultural-significance-no-1/', 4),
     ('/2023/10/21/history-of-barrio-olimpia-makati-rizal/', 4),
@@ -92,8 +94,7 @@ def audit():
                     assert response and response.status == 200 and page.url == ORIGIN + route
                     page.wait_for_load_state('load', timeout=20000)
                     page.evaluate('() => Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,3000))])')
-                    assert 'noindex' in response.headers.get('x-robots-tag','').lower()
-                    assert 'nofollow' in response.headers.get('x-robots-tag','').lower()
+                    assert valid_optional_header(response.headers.get('x-robots-tag'))
                     matches = validate_html(response.text(), count)
                     refs = page.locator('article.content sup[data-fn]')
                     assert refs.count() == count

@@ -16,7 +16,9 @@ import re
 import time
 from urllib import error, parse, request
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import normalize_index
+
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 USER_AGENT = "CasaHaciendaPublicLinkAudit/1.0"
 MAX_BYTES = 3 * 1024 * 1024
 
@@ -121,7 +123,7 @@ def audit():
     index = fetch(ORIGIN + "/search-index.json")
     if index["status"] != 200:
         raise RuntimeError("Published index unavailable")
-    docs = json.loads(index["body"])
+    docs = normalize_index(json.loads(index["body"]))
     if (len(docs) != 15 or len({d["url"] for d in docs}) != 15 or
         sum(d["type"] == "article" for d in docs) != 13 or
         sum(d["type"] == "page" for d in docs) != 2):

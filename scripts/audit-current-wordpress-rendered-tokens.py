@@ -9,7 +9,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-MIGRATED = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import valid_optional_header
+
+MIGRATED = "https://migi-macati.github.io/casa-hacienda-makati"
 ROUTES = ("/about/", "/cultural-significance/",
           "/2023/08/12/cultural-significance-no-1/",
           "/2023/10/21/history-of-barrio-olimpia-makati-rizal/")
@@ -85,7 +87,7 @@ def validate(route, width, which, record):
     if which == "migrated":
         assert not record["overflow"], (route, width, record.get("scrollWidth"), record.get("viewportWidth"))
         assert record["robots"] == "noindex,nofollow"
-        assert re.fullmatch(r"noindex\s*,\s*nofollow", record["header"] or "", re.I)
+        assert valid_optional_header(record["header"])
         for key, value in EXPECTED[route].items():
             got = record["galleryImages"] if key == "galleryImages" else record["counts"][key]
             assert got == value, (route, key, got, value)
@@ -182,7 +184,7 @@ def self_test():
       ("width",lambda x:x.update(contentWidth=0)),
       ("overflow",lambda x:x.update(overflow=True)),
       ("robots",lambda x:x.update(robots="index,follow")),
-      ("header",lambda x:x.update(header=None)),
+      ("header",lambda x:x.update(header="index,follow")),
       ("spacing",lambda x:x["counts"].update(spacing70=0))]
     for name, mutate in mutations:
         bad=copy.deepcopy(base); mutate(bad)

@@ -11,7 +11,9 @@ import urllib.parse
 from pathlib import Path
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-DEPLOYED = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import relative_path
+
+DEPLOYED = "https://migi-macati.github.io/casa-hacienda-makati"
 SELECTOR = ".wp-block-newspack-blocks-carousel"
 VIEWPORTS = ((1280, 800), (375, 812))
 MOTIONS = ("reduce", "no-preference")
@@ -84,7 +86,7 @@ def visible_destinations(page, origin):
         if same_origin(href, origin):
             u = urllib.parse.urlsplit(href)
             if not u.query:
-                paths.add(u.path)
+                paths.add(relative_path(u.path) if origin == DEPLOYED and u.path.startswith('/casa-hacienda-makati/') else u.path)
     return paths
 
 def sample(original_targets):

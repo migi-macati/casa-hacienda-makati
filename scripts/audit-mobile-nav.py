@@ -22,7 +22,9 @@ class SameOrigin(urllib.request.HTTPRedirectHandler):
 
 OPENER = urllib.request.build_opener(SameOrigin)
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import normalize_index, local_href
+
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 MISSING = "/__chm_qa_unpublished_route_20261028__/"
 EXPECTED_LINKS = [
     "/", "/about/", "/cultural-significance/", "/#archive",
@@ -55,11 +57,12 @@ def read_production_index():
         assert urllib.parse.urlsplit(response.url).netloc == urllib.parse.urlsplit(ORIGIN).netloc
         raw = response.read(2 * 1024 * 1024 + 1)
     assert len(raw) <= 2 * 1024 * 1024
-    return json.loads(raw)
+    return normalize_index(json.loads(raw))
 
 
 def hrefs(locator):
-    return [link.get_attribute("href") for link in locator.all()]
+    live = locator.first.evaluate('(el) => location.pathname.startsWith("/casa-hacienda-makati/")')
+    return [local_href(link.get_attribute('href')) if live else link.get_attribute('href') for link in locator.all()]
 
 
 def check_navigation(page, route, width, expected_status, require_skip=True):

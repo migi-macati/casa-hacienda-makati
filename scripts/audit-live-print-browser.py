@@ -14,7 +14,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import valid_optional_header
+
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 LOCK = json.loads((ROOT / "ops/published-search-sources.json").read_text())
 SNAPSHOT = r"""() => {
   const article = document.querySelector('article.content');
@@ -82,7 +84,7 @@ def inventory():
 def validate(s, source, route, width):
     assert width in (375, 1280), "Unreviewed viewport"
     assert s.get("status") == 200, (route, "HTTP status")
-    assert re.fullmatch(r"noindex\s*,\s*nofollow", s.get("header") or "", re.I), (route, "noindex HTTP")
+    assert valid_optional_header(s.get("header")), (route, "noindex HTTP")
     assert s.get("robots") == "noindex,nofollow", (route, "noindex meta")
     assert s.get("articles") == 1 and s.get("stylesheets", 0) >= 1, (route, "published HTML/CSS")
     assert s.get("originalHref") == source["original"] and s.get("originalVisible") is True, (route, "source attribution")

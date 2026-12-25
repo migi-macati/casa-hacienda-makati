@@ -13,7 +13,9 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import valid_optional_header
+
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = json.loads((ROOT / "ops/published-search-sources.json").read_text())
 KEY_ROUTES = {
@@ -106,7 +108,7 @@ def source_inventory():
     return inventory
 
 def validate(s, counts, route, width):
-    assert s["status"] == 200 and re.fullmatch(r"noindex\s*,\s*nofollow", s["header"] or "", re.I)
+    assert s["status"] == 200 and valid_optional_header(s["header"])
     assert s["robots"] == "noindex,nofollow" and s["articleCount"] == 1
     assert s["stylesheetCount"] >= 1 and s["overflow"] is False
     for key, rgb in COLOR.items():

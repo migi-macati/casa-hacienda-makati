@@ -11,7 +11,9 @@ import math
 import re
 from urllib.parse import urlsplit
 
-ORIGIN = "https://casa-hacienda-makati.vercel.app"
+from pages_routes import valid_optional_header
+
+ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
 ROUTES = {
     "/about/": {"small": 14, "medium": 0, "large": 0, "xlarge": 0},
     "/cultural-significance/": {"small": 12, "medium": 1, "large": 0, "xlarge": 0},
@@ -64,7 +66,7 @@ def expected_size(kind, width):
 def validate_snapshot(s, route, width):
     if route not in ROUTES or width not in VIEWPORTS:
         raise AssertionError("Unreviewed route or viewport")
-    if (s.get("status") != 200 or not re.fullmatch(r"noindex\s*,\s*nofollow", s.get("header") or "", re.I)
+    if (s.get("status") != 200 or not valid_optional_header(s.get("header"))
             or s.get("robots") != "noindex,nofollow"
             or s.get("articleCount") != 1 or s.get("stylesheets", 0) < 1
             or s.get("overflow") is not False):
