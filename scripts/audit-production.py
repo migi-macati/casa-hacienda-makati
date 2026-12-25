@@ -9,9 +9,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from pages_routes import BASE, relative_path, normalize_index, local_href
+from pages_routes import BASE, SITE, relative_path, normalize_index, local_href
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 
 class SameOrigin(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -338,8 +338,8 @@ def check_live_mobile_nav(page, route):
         menus: menus.length, summaries: menu?.querySelectorAll(':scope > summary').length,
         summaryText: summary?.textContent.trim(), navLabel: nav?.getAttribute('aria-label'),
         links: nav && [...nav.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
-        scriptCount: document.querySelectorAll('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]').length,
-        scriptSrc: document.querySelector('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]')?.src,
+        scriptCount: document.querySelectorAll('script[src$="/assets/mobile-nav-keyboard.js"]').length,
+        scriptSrc: document.querySelector('script[src$="/assets/mobile-nav-keyboard.js"]')?.src,
         initiallyOpen: menu?.open,
         summaryVisible: !!(rect && rect.width > 0 && rect.height >= 44 &&
           getComputedStyle(summary).visibility === 'visible'),

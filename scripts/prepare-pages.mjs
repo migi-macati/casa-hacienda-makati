@@ -60,7 +60,8 @@ for (const entry of await fs.readdir(dir, { recursive: true })) {
     .replaceAll(previewNotice, '')
     .replace(/(\b(?:href|src|data)=["'])\/(?!\/)/gi, '$1' + base + '/')
     .replaceAll('fetch("/search-index.json")', 'fetch("' + base + '/search-index.json")')
-    .replaceAll(oldOrigin, siteUrl);
+    .replaceAll(oldOrigin, siteUrl)
+    .replaceAll('https://migi-macati.github.io/casa-hacienda-makati', siteUrl);
   if (entry.endsWith('.html') && result.includes('Migration preview · The original WordPress site remains online during review')) {
     throw new Error('Obsolete preview wording remains in ' + entry);
   }

@@ -1,11 +1,13 @@
 """GitHub Pages project-path handling for live QA. Local fixtures keep root-relative paths."""
+import os
 import re
+from urllib.parse import urlsplit
 
-BASE = "/casa-hacienda-makati"
-SITE = "https://migi-macati.github.io" + BASE
+SITE = os.environ.get("CHM_PUBLIC_URL", "https://migi-macati.github.io/casa-hacienda-makati").rstrip("/")
+BASE = urlsplit(SITE).path
 
 def relative_path(value):
-    if not isinstance(value, str) or not value.startswith(BASE + "/"):
+    if not isinstance(value, str) or not value.startswith(BASE + "/") or value.startswith("//"):
         raise AssertionError("Expected published project path: " + str(value))
     return value[len(BASE):]
 
