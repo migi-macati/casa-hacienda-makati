@@ -2,7 +2,7 @@
 
 This repository contains the **published** historical writings of Casa Hacienda Makati, migrated from its WordPress XML export of October 10, 2026.
 
-The original WordPress site remains online at https://casahaciendamakati.wordpress.com/ and is the archival comparison source. The new deployment is https://casa-hacienda-makati.vercel.app/.
+The original WordPress site remains online at https://casahaciendamakati.wordpress.com/ and is the archival comparison source. The designated primary deployment is GitHub Pages: https://migi-macati.github.io/casa-hacienda-makati/. The legacy Vercel deployment is https://casa-hacienda-makati.vercel.app/.
 
 ## Migration status
 
