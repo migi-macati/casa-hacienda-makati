@@ -27,7 +27,7 @@ SNAPSHOT = r"""() => {
   const columns = [...article.querySelectorAll('.wp-block-columns, .wp-block-column')];
   const tableFigure = article.querySelector('.wp-block-table.is-style-stripes');
   const table = tableFigure?.querySelector('table');
-  const original = document.querySelector('.original a');
+  const original = document.querySelector('.original');
   return {
     robots:document.querySelector('meta[name="robots"]')?.content,
     articles:document.querySelectorAll('article.content').length,
@@ -35,7 +35,7 @@ SNAPSHOT = r"""() => {
     text:article.innerText,
     links:article.querySelectorAll('a').length,
     images:figures.length,
-    originalHref:original?.href,
+    originalText:original?.textContent.trim(),
     originalVisible:original ? style(original).display !== 'none' : false,
     headerHidden:style(document.querySelector('.siteheader')).display === 'none',
     sidebarHidden:style(document.querySelector('.sidebar')).display === 'none',
@@ -87,7 +87,7 @@ def validate(s, source, route, width):
     assert valid_optional_header(s.get("header")), (route, "noindex HTTP")
     assert s.get("robots") == "noindex,nofollow", (route, "noindex meta")
     assert s.get("articles") == 1 and s.get("stylesheets", 0) >= 1, (route, "published HTML/CSS")
-    assert s.get("originalHref") == source["original"] and s.get("originalVisible") is True, (route, "source attribution")
+    assert s.get("originalText") == "Originally published by Casa Hacienda Makati." and s.get("originalVisible") is True, (route, "source attribution")
     assert s.get("screenHeaderVisible") is True, (route, "screen styles")
     assert s.get("textPreserved") is True and s.get("linksPreserved") is True and s.get("imagesPreserved") is True, (route, "source content")
     for key in ("headerHidden", "sidebarHidden", "footerHidden", "layoutBlock",
@@ -107,7 +107,7 @@ def self_test(sources):
     source = sources[route]
     sample = {
         "status":200, "header":"noindex,nofollow", "robots":"noindex,nofollow",
-        "articles":1, "stylesheets":1, "originalHref":source["original"],
+        "articles":1, "stylesheets":1, "originalText":"Originally published by Casa Hacienda Makati.",
         "originalVisible":True, "screenHeaderVisible":True,
         "textPreserved":True, "linksPreserved":True, "imagesPreserved":True,
         "headerHidden":True, "sidebarHidden":True, "footerHidden":True,
@@ -121,7 +121,7 @@ def self_test(sources):
         ("http", lambda x:x.update(status=404)),
         ("header", lambda x:x.update(header="index,follow")),
         ("meta", lambda x:x.update(robots="index,follow")),
-        ("source", lambda x:x.update(originalHref="https://example.org/")),
+        ("source", lambda x:x.update(originalText="https://example.org/")),
         ("stylesheet", lambda x:x.update(stylesheets=0)),
         ("screen", lambda x:x.update(screenHeaderVisible=False)),
         ("text", lambda x:x.update(textPreserved=False)),
@@ -147,7 +147,7 @@ def self_test(sources):
     gallery_route = "/2023/10/21/history-of-barrio-olimpia-makati-rizal/"
     gallery_source = sources[gallery_route]
     gallery_case = copy.deepcopy(sample)
-    gallery_case["originalHref"] = gallery_source["original"]
+    gallery_case["originalText"] = "Originally published by Casa Hacienda Makati."
     gallery_case["table"] = None
     gallery_case["galleryColumns"] = [4]
     try:

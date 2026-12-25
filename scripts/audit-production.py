@@ -145,9 +145,12 @@ def check_live_gallery(page, route, expected_count, linked):
     triggers = gallery.locator('a[href]' if linked else 'button.chm-gallery-trigger')
     if triggers.count() != expected_count:
         raise AssertionError('Gallery triggers missing: ' + route)
-    if linked and not all(u.startswith('https://casahaciendamakati.wordpress.com/')
-                          for u in triggers.evaluate_all('(nodes) => nodes.map(n => n.href)')):
-        raise AssertionError('Original WordPress fallback links changed: ' + route)
+    if linked:
+        for trigger in triggers.all():
+            href = trigger.evaluate('(e) => e.href')
+            media = trigger.locator('img').evaluate('(e) => e.src')
+            if href != media or not href.startswith(ORIGIN + '/media/'):
+                raise AssertionError('Gallery fallback must open the corresponding local image: ' + route)
     dialog = page.locator('dialog.chm-gallery-dialog')
     if dialog.count() != 1:
         raise AssertionError('Gallery dialog missing or duplicated: ' + route)
@@ -283,58 +286,28 @@ def check_live_reading_column(page, width, route):
 
 
 
-def validate_comment_bridge_snapshot(s, route):
-    """Check one public article's existing WordPress discussion fallback."""
-    expected = 'https://casahaciendamakati.wordpress.com' + route
-    if not re.fullmatch(r'/\d{4}/\d{2}/\d{2}/[a-z0-9-]+/', route):
-        raise AssertionError('Invalid published article route for discussion QA')
-    if s.get('originalCount') != 1 or s.get('bridgeCount') != 1 or s.get('bridgeLinks') != 1:
-        raise AssertionError('Missing or duplicated original discussion bridge: ' + route)
-    if s.get('originalHref') != expected or s.get('bridgeHref') != expected + '#respond':
-        raise AssertionError('Discussion bridge target differs from published WordPress route: ' + route)
-    if s.get('target') != '_blank' or set((s.get('rel') or '').split()) != {'noopener', 'noreferrer'}:
-        raise AssertionError('Unsafe original WordPress discussion target: ' + route)
-    if (s.get('name') != 'Read or leave a comment on WordPress ↗' or
-            s.get('inOriginal') is not True or s.get('visible') is not True or
-            s.get('keyboardFocusable') is not True):
-        raise AssertionError('Inaccessible or misplaced WordPress discussion bridge: ' + route)
-    if s.get('localCommentForms') != 0:
-        raise AssertionError('Unreviewed local comment collection appeared: ' + route)
+def validate_legacy_exit_snapshot(s, route):
+    if (s.get('legacyReferences') != 0 or s.get('discussionBridges') != 0 or
+            s.get('localCommentForms') != 0):
+        raise AssertionError('Legacy reference or unapproved comment collection: ' + route)
+    if route != '/' and route != '/__chm_qa_unpublished_route_20261028__/':
+        if s.get('attributionCount') != 1 or s.get('attribution') != 'Originally published by Casa Hacienda Makati.':
+            raise AssertionError('Original publication attribution missing: ' + route)
     return True
 
 
-def check_live_comment_bridge(page, route):
-    s = page.evaluate("""() => {
-      const originals = [...document.querySelectorAll('.original')];
-      const bridges = [...document.querySelectorAll('.comment-bridge')];
-      const links = bridges.flatMap(e => [...e.querySelectorAll('a[href]')]);
-      const original = originals[0];
-      const bridge = bridges[0];
-      const link = links[0];
-      const rect = link?.getBoundingClientRect();
-      const style = link && getComputedStyle(link);
-      return {originalCount:originals.length, bridgeCount:bridges.length,
-        bridgeLinks:links.length, originalHref:original?.querySelector(':scope > a[href]')?.href,
-        bridgeHref:link?.href, target:link?.getAttribute('target'),
-        rel:link?.getAttribute('rel'), name:link?.textContent.trim(),
-        inOriginal:!!(original && bridge && bridge.parentElement === original),
-        visible:!!(rect && rect.width>0 && rect.height>0 && style.display!=='none' && style.visibility==='visible'),
-        keyboardFocusable:!!(link && link.tabIndex>=0),
-        localCommentForms:document.querySelectorAll('form[action*="comment"], textarea[name="comment"], #respond form').length};
+def check_legacy_exit(page, route):
+    snapshot = page.evaluate("""() => {
+      const html = document.documentElement.outerHTML.toLowerCase();
+      const references = ['casahaciendamakati.wordpress.com', 'casahaciendamakati.files.wordpress.com'];
+      const original = document.querySelector('.original');
+      return {legacyReferences: references.filter(x => html.includes(x)).length,
+        discussionBridges: document.querySelectorAll('.comment-bridge').length,
+        localCommentForms: document.querySelectorAll('form[action*="comment"], textarea[name="comment"], #respond form').length,
+        attributionCount: document.querySelectorAll('.original').length,
+        attribution: original?.textContent.trim()};
     }""")
-    validate_comment_bridge_snapshot(s, route)
-    link = page.locator('.original .comment-bridge a')
-    link.focus()
-    if not link.evaluate('(el) => document.activeElement === el'):
-        raise AssertionError('WordPress discussion link cannot receive focus: ' + route)
-    page.keyboard.press('Shift+Tab')
-    if not page.locator('.original > a[href]').evaluate('(el) => document.activeElement === el'):
-        raise AssertionError('Original-publication link not reachable before discussion link: ' + route)
-    page.keyboard.press('Tab')
-    if not link.evaluate('(el) => document.activeElement === el'):
-        raise AssertionError('Discussion link not keyboard reachable: ' + route)
-    return True
-
+    return validate_legacy_exit_snapshot(snapshot, route)
 
 
 def validate_mobile_nav_snapshot(s, route):
@@ -529,7 +502,7 @@ def check_browser(index):
                     raise AssertionError("Horizontal overflow: " + entry["url"] + " width=" + str(width) + " scrollWidth=" + str(page.evaluate("document.documentElement.scrollWidth")) + " offenders=" + json.dumps(offenders))
                 if entry["type"] == "article":
                     check_live_reading_column(page, width, entry["url"])
-                    check_live_comment_bridge(page, entry["url"])
+                check_legacy_exit(page, entry["url"])
                 if entry["url"] in GALLERY_ROUTES:
                     check_live_gallery(page, entry["url"], *GALLERY_ROUTES[entry["url"]])
                     gallery_visits += 1
@@ -546,10 +519,12 @@ def check_browser(index):
             if page.evaluate("document.documentElement.scrollWidth > innerWidth + 3"):
                 raise AssertionError("Homepage horizontal overflow at width " + str(width))
             check_live_historical_search(page, index, width)
+            check_legacy_exit(page, "/")
             if width == 375:
                 check_live_mobile_nav(page, "/")
                 mobile_nav_visits += 1
             check_missing_route(page)
+            check_legacy_exit(page, "/__chm_qa_unpublished_route_20261028__/")
             if width == 375:
                 check_live_mobile_nav(page, "/__chm_qa_unpublished_route_20261028__/")
                 mobile_nav_visits += 1
@@ -619,29 +594,18 @@ def self_test():
             raise AssertionError("Invalid live reading geometry accepted")
 
     route = '/2023/08/12/cultural-significance-no-1/'
-    expected = 'https://casahaciendamakati.wordpress.com' + route
-    valid = {'originalCount': 1, 'bridgeCount': 1, 'bridgeLinks': 1,
-             'originalHref': expected, 'bridgeHref': expected + '#respond',
-             'target': '_blank', 'rel': 'noopener noreferrer',
-             'name': 'Read or leave a comment on WordPress ↗',
-             'inOriginal': True, 'visible': True, 'keyboardFocusable': True,
-             'localCommentForms': 0}
-    assert validate_comment_bridge_snapshot(valid, route)
-    for field, value in (
-            ('originalCount', 2), ('bridgeCount', 0), ('bridgeLinks', 2),
-            ('originalHref', 'https://example.invalid/'),
-            ('bridgeHref', 'https://example.invalid/#respond'),
-            ('target', '_self'), ('rel', 'noopener'), ('name', 'Comment'),
-            ('inOriginal', False), ('visible', False),
-            ('keyboardFocusable', False), ('localCommentForms', 1)):
-        invalid = dict(valid)
-        invalid[field] = value
+    valid = {'legacyReferences': 0, 'discussionBridges': 0, 'localCommentForms': 0,
+             'attributionCount': 1, 'attribution': 'Originally published by Casa Hacienda Makati.'}
+    assert validate_legacy_exit_snapshot(valid, route)
+    for field, value in (('legacyReferences', 1), ('discussionBridges', 1),
+                         ('localCommentForms', 1), ('attributionCount', 2),
+                         ('attribution', '')):
         try:
-            validate_comment_bridge_snapshot(invalid, route)
+            validate_legacy_exit_snapshot(dict(valid, **{field: value}), route)
         except AssertionError:
             pass
         else:
-            raise AssertionError('Invalid discussion bridge accepted: ' + field)
+            raise AssertionError('Invalid legacy exit accepted: ' + field)
     valid_nav = {"menus": 1, "summaries": 1, "summaryText": "Menu",
                  "navLabel": "Mobile", "links": ["/", "/about/",
                  "/cultural-significance/", "/#archive",
@@ -697,7 +661,7 @@ def self_test():
         pass
     else:
         raise AssertionError("Incomplete unfiltered archive accepted")
-    print("Production acceptance self-tests PASS: media/index/gallery, 11 HTTP privacy, 12 discussion and 11 mobile-nav negative fixtures plus 10 live-search mutations")
+    print("Production acceptance self-tests PASS: media/index/gallery, 11 HTTP privacy, 5 legacy exit and 11 mobile-nav negative fixtures plus 10 live-search mutations")
 
 def main():
     if sys.argv[1:] == ["--self-test"]:
@@ -718,8 +682,8 @@ def main():
     visits, gallery_visits, mobile_nav_visits = check_browser(index)
     print(f"Independent deployed Chromium PASS: {visits}/30 published page visits, desktop/mobile, search, noindex, visible text, console")
     print("Live article reading-column geometry PASS: 26/26 desktop/mobile visits; prose width, sidebar separation and mobile stacking")
-    print("Live original WordPress discussion fallback PASS: 26/26 article visits; exact targets, keyboard order, visible links and no local collection")
-    print(f"Independent production gallery interaction PASS: {gallery_visits}/4 gallery visits, 10 images per viewport, modal, keyboard, focus, original fallback links")
+    print("Legacy WordPress exit PASS: all public routes on both viewports; original attribution remains and no legacy links or comment collection")
+    print(f"Independent production gallery interaction PASS: {gallery_visits}/4 gallery visits, 10 images per viewport, modal, keyboard, focus, local fallback links")
     print(f"Independent live mobile navigation PASS: {mobile_nav_visits}/17 published/home/404 routes; Escape/focus/outside-focus; no-JS native disclosure")
     print("Independent live historical search PASS: 2/2 desktop/mobile suites; Macati, accents, punctuation, no-results and archive restore")
     print("Pages response-header observations (missing/different; not certified):", sorted(header_gaps))
