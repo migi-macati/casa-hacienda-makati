@@ -8,16 +8,31 @@ const siteUrl = site.origin + base;
 const dir = 'public';
 const oldOrigin = 'https://casa-hacienda-makati.vercel.app';
 
+// The committed HTML is the migration source record; remove its obsolete
+// preview notice from every deployed document without altering source locks.
+const previewNotice = '<div class="notice">Migration preview · The original WordPress site remains online during review</div>';
+let noticesRemoved = 0;
 for (const entry of await fs.readdir(dir, { recursive: true })) {
   if (!/\.(html|xml|txt)$/.test(entry)) continue;
   const file = path.join(dir, entry);
   const original = await fs.readFile(file, 'utf8');
+  if (entry.endsWith('.html')) {
+    const occurrences = original.split(previewNotice).length - 1;
+    if (occurrences > 1) throw new Error('Duplicate legacy preview notice in ' + entry);
+    noticesRemoved += occurrences;
+  }
   const result = original
+    .replaceAll(previewNotice, '')
     .replace(/(\b(?:href|src|data)=["'])\/(?!\/)/gi, '$1' + base + '/')
     .replaceAll('fetch("/search-index.json")', 'fetch("' + base + '/search-index.json")')
     .replaceAll(oldOrigin, siteUrl);
+  if (entry.endsWith('.html') && result.includes('Migration preview · The original WordPress site remains online during review')) {
+    throw new Error('Obsolete preview wording remains in ' + entry);
+  }
   await fs.writeFile(file, result);
 }
+
+console.log(`Publication QA: removed ${noticesRemoved} obsolete migration-preview notices.`);
 
 const indexFile = path.join(dir, 'search-index.json');
 const rows = JSON.parse(await fs.readFile(indexFile, 'utf8'));
