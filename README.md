@@ -2,7 +2,7 @@
 
 This repository contains the **published** historical writings of Casa Hacienda Makati, migrated from its WordPress XML export of October 10, 2026.
 
-The original WordPress site remains online at https://casahaciendamakati.wordpress.com/ and is the archival comparison source. The permanent website is hosted on GitHub Pages: https://migi-macati.github.io/casa-hacienda-makati/.
+The permanent public website is https://casahaciendamakati.github.io/. This repository remains the sole source of truth; the organization repository publishes its main branch automatically. The original WordPress site and https://migi-macati.github.io/casa-hacienda-makati/ remain public legacy gateways to the official site.
 
 ## Migration status
 
@@ -12,4 +12,4 @@ The original WordPress site remains online at https://casahaciendamakati.wordpre
 - Unpublished draft content, private account details, and comments are not included.
 - `noindex` and `robots.txt` prevent premature search-engine indexing during migration review.
 
-The site is static HTML/CSS. GitHub Actions builds and publishes the `public` output directory to GitHub Pages on pushes to `main`. No Vercel hosting, secrets or paid WordPress plan are required for publication.
+The site is static HTML/CSS. GitHub Actions publishes the official website from this repository through the organization Pages repository. The former project Pages address forwards every published HTML route to its counterpart, retaining existing media URLs. No Vercel hosting, secrets or paid WordPress plan are required for publication.

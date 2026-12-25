@@ -3,7 +3,7 @@ import os
 import re
 from urllib.parse import urlsplit
 
-SITE = os.environ.get("CHM_PUBLIC_URL", "https://migi-macati.github.io/casa-hacienda-makati").rstrip("/")
+SITE = os.environ.get("CHM_PUBLIC_URL", "https://casahaciendamakati.github.io").rstrip("/")
 BASE = urlsplit(SITE).path
 
 def relative_path(value):

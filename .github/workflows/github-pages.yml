@@ -1,4 +1,4 @@
-name: Publish Casa Hacienda to GitHub Pages
+name: Publish legacy Casa Hacienda gateway
 on:
   push:
     branches: [main]
@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/prepare-pages.mjs "$PAGES_URL"
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
+      - run: node scripts/legacy-project-redirects.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
@@ -50,7 +51,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright==1.57.0
-      - run: python -m playwright install --with-deps chromium
-      - run: python scripts/audit-production.py --self-test
-      - run: python scripts/audit-production.py
+      - run: python scripts/audit-legacy-gateway.py
