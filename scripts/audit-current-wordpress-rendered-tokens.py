@@ -9,9 +9,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-from pages_routes import valid_optional_header
+from pages_routes import SITE, valid_optional_header
 
-MIGRATED = "https://migi-macati.github.io/casa-hacienda-makati"
+MIGRATED = SITE
 ROUTES = ("/about/", "/cultural-significance/",
           "/2023/08/12/cultural-significance-no-1/",
           "/2023/10/21/history-of-barrio-olimpia-makati-rizal/")

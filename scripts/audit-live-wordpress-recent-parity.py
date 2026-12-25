@@ -13,9 +13,9 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pages_routes import valid_optional_header
+from pages_routes import SITE, valid_optional_header
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 ROOT = Path(__file__).resolve().parent.parent
 LOCK = json.loads((ROOT / "ops/published-search-sources.json").read_text())
 KEY_ROUTES = {

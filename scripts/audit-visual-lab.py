@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ORIGINAL = 'https://casahaciendamakati.wordpress.com'
-from pages_routes import normalize_index, local_href
+from pages_routes import SITE, normalize_index, local_href
 
-DEPLOYED = 'https://migi-macati.github.io/casa-hacienda-makati'
+DEPLOYED = SITE
 VIEWPORTS = [(1280, 800), (375, 812)]
 CAPTURE = {'/', '/about/', '/2023/08/12/cultural-significance-no-1/',
            '/2024/10/28/cultural-significance-no-12/'}

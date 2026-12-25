@@ -9,7 +9,8 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+from pages_routes import SITE
+ORIGIN = SITE
 FEATURES = ("timeline", "people", "places", "events", "sources", "maps", "then-and-now")
 
 class Page(HTMLParser):
