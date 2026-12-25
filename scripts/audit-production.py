@@ -366,7 +366,7 @@ def check_live_mobile_nav(page, route):
         summaryText: summary?.textContent.trim(), navLabel: nav?.getAttribute('aria-label'),
         links: nav && [...nav.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
         scriptCount: document.querySelectorAll('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]').length,
-        scriptSrc: document.querySelector('script[src="/assets/mobile-nav-keyboard.js"]')?.src,
+        scriptSrc: document.querySelector('script[src="/casa-hacienda-makati/assets/mobile-nav-keyboard.js"]')?.src,
         initiallyOpen: menu?.open,
         summaryVisible: !!(rect && rect.width > 0 && rect.height >= 44 &&
           getComputedStyle(summary).visibility === 'visible'),
