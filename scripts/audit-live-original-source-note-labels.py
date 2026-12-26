@@ -11,9 +11,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-from pages_routes import valid_optional_header
+from pages_routes import SITE, valid_optional_header
 
-ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
+ORIGIN = SITE
 TARGETS = [
     ('/2023/08/12/cultural-significance-no-1/', 4),
     ('/2023/10/21/history-of-barrio-olimpia-makati-rizal/', 4),

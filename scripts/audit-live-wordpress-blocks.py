@@ -11,9 +11,9 @@ import math
 import re
 from urllib.parse import urlsplit
 
-from pages_routes import valid_optional_header
+from pages_routes import SITE, valid_optional_header
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 ROUTES = {
     "/about/": {"small": 14, "medium": 0, "large": 0, "xlarge": 0},
     "/cultural-significance/": {"small": 12, "medium": 1, "large": 0, "xlarge": 0},

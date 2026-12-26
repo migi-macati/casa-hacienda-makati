@@ -15,9 +15,9 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from pages_routes import normalize_index, local_href
+from pages_routes import SITE, normalize_index, local_href
 
-ORIGIN = 'https://migi-macati.github.io/casa-hacienda-makati'
+ORIGIN = SITE
 AXE = Path('node_modules/axe-core/axe.min.js')
 TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 VIEWPORTS = [(1280, 800), (375, 812)]

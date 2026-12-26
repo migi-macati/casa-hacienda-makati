@@ -11,9 +11,9 @@ import urllib.parse
 from pathlib import Path
 
 ORIGINAL = "https://casahaciendamakati.wordpress.com"
-from pages_routes import relative_path
+from pages_routes import SITE, relative_path
 
-DEPLOYED = "https://migi-macati.github.io/casa-hacienda-makati"
+DEPLOYED = SITE
 SELECTOR = ".wp-block-newspack-blocks-carousel"
 VIEWPORTS = ((1280, 800), (375, 812))
 MOTIONS = ("reduce", "no-preference")

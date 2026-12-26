@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+from pages_routes import SITE
+ORIGIN = SITE
 EVENT_IDS = ["1906-registration-application", "1907-court-decision"]
 LINKS = [
     "https://www.chanrobles.com/scdecisions/jurisprudence1907/dec1907/gr_l-3788_1907.php",

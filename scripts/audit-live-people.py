@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+from pages_routes import SITE
+ORIGIN = SITE
 PERSON_IDS = ["pedro-de-brito", "pedro-p-roxas", "julia-tuason"]
 LINKS = [
     "https://philhistoricsites.nhcp.gov.ph/registry_database/san-pedro-macati/",

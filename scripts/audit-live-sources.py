@@ -11,9 +11,9 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
-from pages_routes import local_href
+from pages_routes import SITE, local_href
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 IDS = ["nhcp-1937", "nhcp-1991", "bl-1775", "ua-1999"]
 SCHOLARLY_SOURCE = "https://www.digitaliapublishing.com/a/647/la-expulsion-de-los-jesuitas-de-filipinas"
 SOURCE_URLS = [

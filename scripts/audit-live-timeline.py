@@ -10,7 +10,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+from pages_routes import SITE
+ORIGIN = SITE
 YEARS = ["1607", "1608", "1620", "1768", "1769"]
 SCHOLARLY_SOURCE = "https://www.digitaliapublishing.com/a/647/la-expulsion-de-los-jesuitas-de-filipinas"
 SOURCE_PATHS = {"/registry_database/san-pedro-macati/", "/registry_database/makati/"}

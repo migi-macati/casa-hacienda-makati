@@ -16,9 +16,9 @@ import re
 import time
 from urllib import error, parse, request
 
-from pages_routes import normalize_index
+from pages_routes import SITE, normalize_index
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 USER_AGENT = "CasaHaciendaPublicLinkAudit/1.0"
 MAX_BYTES = 3 * 1024 * 1024
 

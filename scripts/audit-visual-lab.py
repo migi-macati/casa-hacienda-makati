@@ -14,9 +14,9 @@ import urllib.request
 from pathlib import Path
 
 ORIGINAL = 'https://casahaciendamakati.wordpress.com'
-from pages_routes import normalize_index, local_href
+from pages_routes import SITE, normalize_index, local_href
 
-DEPLOYED = 'https://migi-macati.github.io/casa-hacienda-makati'
+DEPLOYED = SITE
 VIEWPORTS = [(1280, 800), (375, 812)]
 CAPTURE = {'/', '/about/', '/2023/08/12/cultural-significance-no-1/',
            '/2024/10/28/cultural-significance-no-12/'}
@@ -250,7 +250,10 @@ def capture(routes, out):
                 for key,origin in [('original',ORIGINAL),('deployed',DEPLOYED)]:
                     response=page.goto(origin+route,wait_until='domcontentloaded',timeout=45000)
                     if not response or response.status!=200 or urllib.parse.urlsplit(page.url).netloc!=urllib.parse.urlsplit(origin).netloc:
-                        raise AssertionError(f'{key} published route unavailable or redirected cross-origin: {route}')
+                        raise AssertionError(
+                            f'{key} published route unavailable or redirected cross-origin: {route}; '
+                            f'status={response.status if response else None}; '
+                            f'final_host={urllib.parse.urlsplit(page.url).netloc}')
                     page.wait_for_function("document.readyState !== 'loading' && document.querySelector('h1')",timeout=15000)
                     try: page.evaluate('() => Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,5000))])')
                     except Exception: pass

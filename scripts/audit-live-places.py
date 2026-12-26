@@ -9,9 +9,9 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pages_routes import local_href
+from pages_routes import SITE, local_href
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 PLACE_IDS = ["olympia-claim", "poblacion-account"]
 LINKS = [
     "/2023/08/12/cultural-significance-no-3/",

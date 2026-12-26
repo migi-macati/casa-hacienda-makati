@@ -22,9 +22,9 @@ class SameOrigin(urllib.request.HTTPRedirectHandler):
 
 OPENER = urllib.request.build_opener(SameOrigin)
 
-from pages_routes import normalize_index, local_href
+from pages_routes import SITE, normalize_index, local_href
 
-ORIGIN = "https://migi-macati.github.io/casa-hacienda-makati"
+ORIGIN = SITE
 MISSING = "/__chm_qa_unpublished_route_20261028__/"
 EXPECTED_LINKS = [
     "/", "/about/", "/cultural-significance/", "/#archive",
