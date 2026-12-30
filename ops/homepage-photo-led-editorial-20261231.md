@@ -1,0 +1,11 @@
+# Homepage photo-led editorial batch, December 31, 2026 (Philippine time)
+
+Owner requested more photos and meaningful symbols, charts only when they help, and a Facebook Messenger contact. Preserve existing content and indexing posture. The homepage is a curated introduction to the research, not an archival article. The new field notes use two already-bundled public project assets (no new source media or external image retrieval), with captions that bound the historical claims:
+
+- /media/2024/04/img_20220512_094136.webp: project archive field photograph; the original filename dates it May 12, 2022. The image records the observed structure then, not present condition, construction date or parcel identification.
+- /media/2023/10/2021.webp: annotated project aerial already displayed on About; image text dates it July 2021. Annotations are not a surveyed boundary.
+- /media/2023/10/cs-logo-1.webp: existing project insignia on Cultural Significance. Reused without alteration. Retain the existing hero and article cards with their existing source context. No additional FHL image, Google map imagery, 1775 sheet, synthetic historical photograph or uncertain new reproduction. Existing rights review remains open; no claim of additional licensing.
+
+The timeline gives chronological order without a misleading proportional numeric scale. No invented data, charts or precise historical dates. The homepage contact section links to https://m.me/casahaciendamakati following Meta's published m.me link format and the project Facebook username already present. It preserves the Facebook page fallback and does not embed trackers, APIs or messaging widgets, send a message, or modify Facebook. The logged-in delivery path is not independently verified. The external-link audit treats m.me exactly like Facebook and does not probe social services.
+
+The change is stacked on PR #141's tested source head to avoid duplicating its QA reconciliation; the stale, broader PR #137 must not overwrite this homepage when eventually reconciled. No production merge until all existing gates, including the unresolved independently measured original visual gate, and exact candidate browser checks pass. Preserve noindex, 13 public posts, 2 source pages, 82 assets, gateways and ₱0 hosting.

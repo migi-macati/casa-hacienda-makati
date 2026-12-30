@@ -107,9 +107,9 @@ def extract_external(markup):
 def check_external(url):
     # User-directed social links are preserved, but this automated audit must
     # never contact Facebook. Record them explicitly as unverified instead.
-    if parse.urlsplit(url).hostname in ("www.facebook.com", "facebook.com", "m.facebook.com"):
+    if parse.urlsplit(url).hostname in ("www.facebook.com", "facebook.com", "m.facebook.com", "m.me"):
         return {"url": url, "status": None, "category": "social_not_probed",
-                "location": "", "elapsed_ms": 0, "reason": "Facebook HTTP not requested"}
+                "location": "", "elapsed_ms": 0, "reason": "Facebook/Messenger HTTP not requested"}
     result = fetch(url, "HEAD")
     if result["status"] in (404, 410, 405, 501):
         # Some servers return a false 404 to HEAD; verify using GET headers.
@@ -206,7 +206,8 @@ def self_test():
     assert classify(301) == "redirect_unverified"
     assert classify(None) == "network_unverified"
     assert check_external("https://www.facebook.com/casahaciendamakati/posts/123")["category"] == "social_not_probed"
-    print("Public-link audit: 10 synthetic assertions PASS")
+    assert check_external("https://m.me/casahaciendamakati")["category"] == "social_not_probed"
+    print("Public-link audit: 11 synthetic assertions PASS")
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()

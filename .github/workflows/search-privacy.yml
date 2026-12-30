@@ -22,6 +22,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: npm run build
       - run: python scripts/audit-search-browser.py
+      - run: python scripts/audit-homepage-visual-browser.py
       - run: python scripts/audit-wordpress-embed-browser.py
       - run: python scripts/audit-gallery-browser.py
       - run: python scripts/audit-wordpress-border-presets.py
