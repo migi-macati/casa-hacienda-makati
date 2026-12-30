@@ -30,8 +30,8 @@ function validate(candidate) {
   }
   assert.equal((candidate.match(/<article class="card"/g) || []).length, 13, 'published article count');
   assert.ok(candidate.includes('id="search-status" role="status"'), 'accessible search status retained');
-  assert.ok(candidate.includes('min-height:44px'), 'keyboard/touch targets retained');
-  assert.ok(candidate.includes('scroll-margin-top:6rem'), 'sticky header anchor clearance retained');
+  assert.match(candidate, /\.research-jump a\{[^}]*min-height:44px/, 'keyboard/touch targets retained');
+  assert.ok(candidate.includes('#heritage-timeline,#heritage-sources,#heritage-places,#heritage-people,#heritage-events,#archive{scroll-margin-top:6rem}'), 'sticky header anchor clearance retained');
 }
 validate(html);
 const changed = (before, after) => {
